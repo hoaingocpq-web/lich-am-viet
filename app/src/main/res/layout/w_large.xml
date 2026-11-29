@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <ImageView
+        android:id="@+id/bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="12dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/greet" style="@style/WL.Title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:text="Buổi sáng an lành" />
+            <TextView android:id="@+id/month" style="@style/WL.SmallBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="T11/2026" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/big" style="@style/WL.Big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="44sp" android:text="29" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingStart="10dp">
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                    <TextView android:id="@+id/wd" style="@style/WL.Weekday" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Chủ Nhật" />
+                    <ImageView android:id="@+id/moon" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="5dp" android:importantForAccessibility="no" />
+                </LinearLayout>
+                <TextView android:id="@+id/l1" style="@style/WL.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="W48 · ÂL 21/10 · Bính Ngọ" />
+                <TextView android:id="@+id/l2" style="@style/WL.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="✓ Hoàng đạo · Tuổi Tuất: Khá" />
+            </LinearLayout>
+        </LinearLayout>
+        <ImageView
+            android:id="@+id/cal"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="4dp"
+            android:layout_weight="1"
+            android:contentDescription="Lịch tháng"
+            android:scaleType="fitCenter" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+            <TextView android:id="@+id/events" style="@style/WL.Small" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="3" android:text="• 22/12 Thành lập QĐND VN" />
+            <TextView android:id="@+id/gio" style="@style/WL.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:gravity="end" android:maxLines="3" android:text="GIỜ TỐT" />
+        </LinearLayout>
+        <TextView android:id="@+id/slogan" style="@style/WL.Slogan" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:ellipsize="end" android:maxLines="1" android:text="“ Thời gian là vàng bạc." />
+    </LinearLayout>
+</FrameLayout>

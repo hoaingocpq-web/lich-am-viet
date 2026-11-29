@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lịch Âm Việt</string>
+    <string name="wd_large">Lịch tháng: ngày âm, sự kiện, giờ tốt, slogan</string>
+    <string name="wd_day">Hôm nay: ngày dương âm, can chi, đếm ngày tới Tết</string>
+    <string name="wd_tet">Đếm ngược tới Tết âm lịch</string>
+    <string name="wd_le">Mùng 1, rằm sắp tới</string>
+    <string name="wd_moon">Tuần trăng hôm nay</string>
+    <string name="wd_slogan">Slogan mỗi ngày</string>
+</resources>

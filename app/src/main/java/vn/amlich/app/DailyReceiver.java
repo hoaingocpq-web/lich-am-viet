@@ -1,0 +1,22 @@
+package vn.amlich.app;
+
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+
+public class DailyReceiver extends BroadcastReceiver {
+    @Override public void onReceive(Context c, Intent i) {
+        String a = i.getAction() == null ? "" : i.getAction();
+        if (Scheduler.ACTION_NOTIFY.equals(a)) {
+            Notifier.post(c, false);
+            Scheduler.scheduleNotify(c);
+            Widgets.updateAll(c);
+        } else if (Scheduler.ACTION_MIDNIGHT.equals(a)) {
+            Widgets.updateAll(c);
+            Scheduler.scheduleMidnight(c);
+        } else { // khởi động máy, đổi giờ, cập nhật app
+            Scheduler.ensure(c);
+            Widgets.updateAll(c);
+        }
+    }
+}
