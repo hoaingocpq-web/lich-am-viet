@@ -103,46 +103,59 @@ final class CalendarDrawer {
 
     // ===== Kiểu lịch kính (giống lịch Samsung) kèm âm lịch =====
     static final int WK = 0xFF1F5FA8, T7 = 0xFF1E7F45, CN = 0xFFD23A2E, INK = 0xFF141414, LUNAR = 0xFF7A7068;
+    /** Bảng màu: chữ tối trên kính sáng, hoặc chữ trắng trên nền trong như thư mục. */
+    static final class Pal {
+        final boolean light; final int wk, t7, cn, ink, lunar, red;
+        Pal(boolean onDark) {
+            light = onDark;
+            wk = onDark ? 0xFFA9D1FF : WK; t7 = onDark ? 0xFF9BEBB4 : T7; cn = onDark ? 0xFFFF9C8F : CN;
+            ink = onDark ? 0xFFFFFFFF : INK; lunar = onDark ? 0xC7FFFFFF : LUNAR; red = onDark ? 0xFFFFB3A6 : CN;
+        }
+        void shadow(Paint p, float size) { if (light) p.setShadowLayer(size * 0.12f, 0, size * 0.05f, 0x99000000); else p.clearShadowLayer(); }
+    }
 
     float titleH(float h, boolean mini) { return h * (mini ? 0.15f : 0.085f); }
     float headH(float h, boolean mini) { return h * (mini ? 0.115f : 0.065f); }
 
     /** Nền kính trong: sáng ở trên, trong hơn ở dưới, viền sáng. */
-    static void glass(Canvas c, float w, float h, float rad) {
+    static void glass(Canvas c, float w, float h, float rad, boolean onDark) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         RectF r = new RectF(0.75f, 0.75f, w - 0.75f, h - 0.75f);
-        p.setShader(new android.graphics.LinearGradient(0, 0, 0, h, 0xC0FFFFFF, 0x80FFFFFF, android.graphics.Shader.TileMode.CLAMP));
+        p.setShader(new android.graphics.LinearGradient(0, 0, 0, h, onDark ? 0x1FFFFFFF : 0xC0FFFFFF, onDark ? 0x0AFFFFFF : 0x80FFFFFF,
+                android.graphics.Shader.TileMode.CLAMP));
         c.drawRoundRect(r, rad, rad, p);
         p.setShader(null);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(Math.max(1.5f, w / 300f));
-        p.setColor(0xE6FFFFFF);
+        p.setColor(onDark ? 0x59FFFFFF : 0xE6FFFFFF);
         c.drawRoundRect(r, rad, rad, p);
     }
 
     /** Tiêu đề: trái đậm, phải đỏ. */
-    static void title(Canvas c, float x, float y, float w, float size, String left, String right) {
+    static void title(Canvas c, float x, float y, float w, float size, String left, String right, Pal pal) {
         Paint l = new Paint(Paint.ANTI_ALIAS_FLAG);
         l.setTypeface(Typeface.DEFAULT_BOLD);
         l.setTextSize(size);
-        l.setColor(INK);
+        l.setColor(pal.ink);
+        pal.shadow(l, size);
         float lw = l.measureText(left);
         c.drawText(left, x, y, l);
         Paint r = new Paint(l);
-        r.setColor(CN);
+        r.setColor(pal.red);
         r.setTextSize(size * 0.82f);
         r.setTextAlign(Paint.Align.RIGHT);
         String rt = ellipsize(r, right, w - lw - size);
         c.drawText(rt, x + w, y, r);
     }
 
-    void header(Canvas c, float x0, float y, float cw, float size) {
+    void header(Canvas c, float x0, float y, float cw, float size, Pal pal) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTypeface(Typeface.DEFAULT_BOLD);
         p.setTextSize(size);
+        pal.shadow(p, size);
         for (int i = 0; i < 7; i++) {
-            p.setColor(i == 6 ? CN : i == 5 ? T7 : WK);
+            p.setColor(i == 6 ? pal.cn : i == 5 ? pal.t7 : pal.wk);
             c.drawText(HEAD[i], x0 + cw * i + cw / 2, y, p);
         }
     }
@@ -175,14 +188,15 @@ final class CalendarDrawer {
 
     /** Lịch tháng cỡ lớn (widget 4x5, 4x6, trong app, màn hình khóa): số dương, ngày âm, tên ngày lễ. */
     void drawCard(Canvas c, float w, float h, int todayJd, int selJd, Set<Integer> events, Set<Integer> device,
-                  java.util.Map<Integer, String> names, Set<Integer> offDays) {
+                  java.util.Map<Integer, String> names, Set<Integer> offDays, boolean onDark) {
+        Pal pal = new Pal(onDark);
         float pad = w * 0.03f, rad = Math.min(w, h) * 0.05f;
-        glass(c, w, h, rad);
+        glass(c, w, h, rad, onDark);
         float th = titleH(h, false), hh = headH(h, false);
         float iw = w - 2 * pad;
-        title(c, pad + iw * 0.01f, pad + th * 0.7f, iw * 0.98f, Math.min(th * 0.62f, w * 0.05f), "Tháng " + month + "/" + year, lunarMonthsText());
+        title(c, pad + iw * 0.01f, pad + th * 0.7f, iw * 0.98f, Math.min(th * 0.62f, w * 0.05f), "Tháng " + month + "/" + year, lunarMonthsText(), pal);
         float cw = iw / 7f, top = pad + th;
-        header(c, pad, top + hh * 0.72f, cw, Math.min(hh * 0.66f, cw * 0.32f));
+        header(c, pad, top + hh * 0.72f, cw, Math.min(hh * 0.66f, cw * 0.32f), pal);
         float gy = top + hh, ch = (h - pad - gy) / rows;
         float num = Math.min(ch * 0.4f, cw * 0.4f);
         boolean withNames = names != null && ch > num * 2.4f;
@@ -206,13 +220,14 @@ final class CalendarDrawer {
             }
             p.setTypeface(Typeface.DEFAULT_BOLD);
             p.setTextSize(num);
-            p.setColor(today ? 0xFFFFFFFF : INK);
+            if (today) p.clearShadowLayer(); else pal.shadow(p, num);
+            p.setColor(today ? 0xFFFFFFFF : pal.ink);
             p.setAlpha(other ? 85 : 255);
             c.drawText(String.valueOf(i.day), cx, by + num * 0.86f, p);
             boolean first = i.lunar.day == 1;
             p.setTypeface(first ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             p.setTextSize(lun);
-            p.setColor(today ? 0xFFFFFFFF : first ? CN : LUNAR);
+            p.setColor(today ? 0xFFFFFFFF : first ? pal.red : pal.lunar);
             p.setAlpha(other ? 85 : 255);
             c.drawText(first ? i.lunar.day + "/" + i.lunar.month : String.valueOf(i.lunar.day), cx, by + num + lun * 0.95f, p);
             if (withNames && !other) {
@@ -220,7 +235,7 @@ final class CalendarDrawer {
                 if (nm != null) {
                     p.setTypeface(Typeface.DEFAULT_BOLD);
                     p.setTextSize(nameSize);
-                    p.setColor(CN);
+                    p.setColor(pal.red);
                     p.setAlpha(255);
                     c.drawText(ellipsize(p, nm, cw - nameSize * 0.4f), cx, Math.min(y + ch - nameSize * 0.35f, by + block + nameSize * 1.9f), p);
                 }
@@ -228,37 +243,40 @@ final class CalendarDrawer {
         }
     }
 
-    /** Lịch tháng thu nhỏ cho thẻ 4x2: tiêu đề "Ngày d tháng m", thứ có màu, ngày âm nhỏ, hôm nay ô đỏ. */
-    void drawMini(Canvas c, float w, float h, int todayJd, Set<Integer> events, Set<Integer> offDays) {
-        float pad = Math.min(w, h) * 0.05f, rad = Math.min(w, h) * 0.08f;
-        glass(c, w, h, rad);
-        DayInfo t = DayInfo.of(todayJd);
-        float th = titleH(h, true), hh = headH(h, true), iw = w - 2 * pad;
-        title(c, pad + iw * 0.02f, pad + th * 0.72f, iw * 0.96f, Math.min(th * 0.62f, w * 0.058f),
-                "Ngày " + t.day + " tháng " + t.month, "ÂL " + t.lunar.day + "/" + t.lunar.month);
-        float cw = iw / 7f, top = pad + th;
-        header(c, pad, top + hh * 0.75f, cw, Math.min(hh * 0.72f, cw * 0.36f));
-        float gy = top + hh, ch = (h - pad * 0.8f - gy) / rows;
-        float num = Math.min(ch * 0.52f, cw * 0.44f), lun = num * 0.56f;
+    /** Lịch tháng thu nhỏ cho thẻ 4x2: thứ có màu, số dương to, ngày âm nhỏ cạnh số, hôm nay ô đỏ. */
+    void drawMini(Canvas c, float w, float h, int todayJd, Set<Integer> events, Set<Integer> offDays, boolean onDark) {
+        Pal pal = new Pal(onDark);
+        float pad = Math.min(w, h) * 0.045f, rad = Math.min(w, h) * 0.08f;
+        glass(c, w, h, rad, onDark);
+        float hh = h * 0.13f, iw = w - 2 * pad, cw = iw / 7f, top = pad * 0.8f;
+        header(c, pad, top + hh * 0.74f, cw, Math.min(hh * 0.7f, cw * 0.38f), pal);
+        float gy = top + hh, ch = (h - pad * 0.7f - gy) / rows;
+        float num = Math.min(ch * 0.74f, cw * 0.46f), lun = num * 0.55f;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setTextAlign(Paint.Align.CENTER);
+        p.setTextAlign(Paint.Align.LEFT);
         for (int k = 0; k < rows * 7; k++) {
             int jd = firstJd + k, col = k % 7, row = k / 7;
             DayInfo i = DayInfo.of(jd);
             if (i.month != month) continue; // ngày tháng khác để trống cho gọn
-            boolean today = jd == todayJd;
-            float cx = pad + cw * col + cw / 2, y = gy + ch * row;
-            float block = num + lun * 1.05f, by = y + (ch - block) / 2;
-            if (today) todayBox(c, cx, by + block / 2, Math.min(cw * 0.92f, block * 1.45f), Math.min(ch * 1.02f, block * 1.22f));
+            boolean today = jd == todayJd, first = i.lunar.day == 1;
+            String ds = String.valueOf(i.day), ls = first ? i.lunar.day + "/" + i.lunar.month : String.valueOf(i.lunar.day);
             p.setTypeface(Typeface.DEFAULT_BOLD);
             p.setTextSize(num);
-            p.setColor(today ? 0xFFFFFFFF : INK);
-            c.drawText(String.valueOf(i.day), cx, by + num * 0.86f, p);
-            boolean first = i.lunar.day == 1;
+            float dw = p.measureText(ds);
             p.setTypeface(first ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             p.setTextSize(lun);
-            p.setColor(today ? 0xFFFFFFFF : first ? CN : LUNAR);
-            c.drawText(first ? i.lunar.day + "/" + i.lunar.month : String.valueOf(i.lunar.day), cx, by + num + lun * 0.9f, p);
+            float lw = p.measureText(ls), gap = num * 0.06f, total = dw + gap + lw;
+            float cx = pad + cw * col + cw / 2, cy = gy + ch * row + ch / 2, x = cx - total / 2, base = cy + num * 0.36f;
+            if (today) todayBox(c, cx, cy, Math.min(cw * 0.98f, total + num * 0.5f), Math.min(ch * 0.98f, num * 1.35f));
+            p.setTypeface(Typeface.DEFAULT_BOLD);
+            p.setTextSize(num);
+            if (today) p.clearShadowLayer(); else pal.shadow(p, num);
+            p.setColor(today ? 0xFFFFFFFF : pal.ink);
+            c.drawText(ds, x, base, p);
+            p.setTypeface(first ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            p.setTextSize(lun);
+            p.setColor(today ? 0xFFFFFFFF : first ? pal.red : pal.lunar);
+            c.drawText(ls, x + dw + gap, base, p);
         }
     }
 

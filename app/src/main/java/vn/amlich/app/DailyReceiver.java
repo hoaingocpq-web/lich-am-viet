@@ -33,7 +33,7 @@ public class DailyReceiver extends BroadcastReceiver {
             Scheduler.refreshAsync(c, false, pr::finish);
         } else { // khởi động máy, đổi giờ, cập nhật app
             Prefs.migrate(c);
-            Prefs.migrate3(c, android.appwidget.AppWidgetManager.getInstance(c).getAppWidgetIds(new android.content.ComponentName(c, ClockWidget.class)));
+            Prefs.migrate3(c, Widgets.clockAndFullIds(c));
             Scheduler.ensure(c);
             Weather.registerMove(c);
             Widgets.updateAll(c);

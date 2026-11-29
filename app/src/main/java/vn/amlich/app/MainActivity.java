@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
         Prefs.migrate(this);
-        Prefs.migrate3(this, android.appwidget.AppWidgetManager.getInstance(this).getAppWidgetIds(new android.content.ComponentName(this, ClockWidget.class)));
+        Prefs.migrate3(this, Widgets.clockAndFullIds(this));
         Weather.registerMove(this);
         applyIntent(getIntent());
         Scheduler.ensure(this);

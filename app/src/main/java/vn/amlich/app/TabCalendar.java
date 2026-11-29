@@ -118,7 +118,7 @@ final class TabCalendar {
         }
 
         @Override protected void onDraw(Canvas c) {
-            drawer.drawCard(c, getWidth(), getHeight(), today, sel, ev, dev, names, off);
+            drawer.drawCard(c, getWidth(), getHeight(), today, sel, ev, dev, names, off, false);
         }
 
         @Override public boolean onTouchEvent(MotionEvent e) {

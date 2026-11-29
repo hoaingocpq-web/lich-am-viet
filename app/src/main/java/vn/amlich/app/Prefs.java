@@ -69,13 +69,18 @@ final class Prefs {
         Style(int alpha, boolean dark, int bg) { this.alpha = alpha; this.dark = dark; this.bg = bg; }
         int bgColor() { return (Math.round(alpha * 2.55f) << 24) | (bg & 0xFFFFFF); }
         boolean isGlass() { return (bg & 0xFFFFFF) == (GLASS & 0xFFFFFF); }
+        boolean isClear() { return (bg & 0xFFFFFF) == (CLEAR & 0xFFFFFF); }
     }
 
     /** Mã màu đặc biệt cho nền kính 3D (ảnh nền riêng, không tô màu). */
     static final int GLASS = 0xFFFEFEFD;
 
-    /** Nền kính 3D như thư mục trên màn hình chờ. */
-    static Style frost() { return new Style(100, true, GLASS); }
+    /** Mã màu đặc biệt cho nền trong như thư mục (ảnh nền riêng, chữ trắng). */
+    static final int CLEAR = 0xFFFEFEFC;
+
+    /** Nền mặc định của thẻ đồng hồ: trong như thư mục, chữ trắng. */
+    static Style frost() { return new Style(100, false, CLEAR); }
+    static Style clear() { return new Style(100, false, CLEAR); }
 
     /** Thẻ 4x2: 0 = bên phải là lịch tháng, 1 = thời tiết. */
     static int clockMode(Context c, int id) { return sp(c).getInt("cm_" + id, 0); }
@@ -83,7 +88,8 @@ final class Prefs {
 
     static Style defStyle(Context c) {
         SharedPreferences p = sp(c);
-        return new Style(p.getInt("defAlpha", 30), p.getBoolean("defDark", false), p.getInt("defBg", 0xFF000000));
+        if (!p.contains("defBg")) return clear();
+        return new Style(p.getInt("defAlpha", 100), p.getBoolean("defDark", false), p.getInt("defBg", CLEAR));
     }
     static void setDefStyle(Context c, Style s) {
         sp(c).edit().putInt("defAlpha", s.alpha).putBoolean("defDark", s.dark).putInt("defBg", s.bg).apply();
@@ -131,9 +137,9 @@ final class Prefs {
     /** Bản 1.0.4: thẻ đồng hồ, thời tiết dùng nền sáng mờ để không bị chìm vào ảnh nền. */
     static void migrate3(Context c, int[] clockIds) {
         SharedPreferences p = sp(c);
-        if (p.getInt("ver", 0) >= 4) return;
-        for (int id : clockIds) setWidgetStyle(c, id, frost()); // 1.0.5: chuyển sang nền kính 3D
-        p.edit().putInt("ver", 4).apply();
+        if (p.getInt("ver", 0) >= 5) return;
+        for (int id : clockIds) setWidgetStyle(c, id, clear()); // 1.0.7: nền trong như thư mục
+        p.edit().putInt("ver", 5).apply();
     }
 
     static boolean autoMove(Context c) { return sp(c).getBoolean("autoMove", false); }

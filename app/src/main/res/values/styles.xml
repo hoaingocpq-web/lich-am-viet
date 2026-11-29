@@ -27,14 +27,15 @@
     <style name="WL.Clock"><item name="android:textSize">56sp</item><item name="android:textStyle">bold</item></style>
     <style name="WL.Date"><item name="android:textSize">13sp</item></style>
     <style name="WL.CTitle"><item name="android:textSize">15sp</item><item name="android:textStyle">bold</item></style>
-    <style name="WL.CDate"><item name="android:textSize">20sp</item><item name="android:textStyle">bold</item><item name="android:textColor">#FFFF8A7D</item></style>
-    <style name="WL.CWd"><item name="android:textSize">12sp</item><item name="android:textStyle">bold</item><item name="android:letterSpacing">0.14</item><item name="android:textColor">#D9FFFFFF</item></style>
+    <style name="WL.CDate"><item name="android:textSize">20sp</item><item name="android:textStyle">bold</item><item name="android:textColor">#FFFFB3A6</item></style>
+    <style name="WL.CWd"><item name="android:textSize">12sp</item><item name="android:textStyle">bold</item><item name="android:letterSpacing">0.14</item><item name="android:textColor">#EBFFFFFF</item></style>
     <style name="WL.CClock"><item name="android:fontFamily">sans-serif-condensed</item><item name="android:textStyle">bold</item><item name="android:textSize">54sp</item></style>
-    <style name="WL.CClockM"><item name="android:fontFamily">sans-serif-condensed</item><item name="android:textStyle">bold</item><item name="android:textSize">54sp</item><item name="android:textColor">#FFFF7A1A</item></style>
-    <style name="WL.CLunar"><item name="android:textSize">14sp</item><item name="android:textStyle">bold</item><item name="android:textColor">#FFFF8A7D</item></style>
+    <style name="WL.CClockM"><item name="android:fontFamily">sans-serif-condensed</item><item name="android:textStyle">bold</item><item name="android:textSize">54sp</item><item name="android:textColor">#FFFFA05C</item></style>
+    <style name="WL.CLunar"><item name="android:textSize">14sp</item><item name="android:textStyle">bold</item><item name="android:textColor">#FFFFB3A6</item></style>
     <style name="WL.CPlace"><item name="android:textSize">14sp</item><item name="android:textStyle">bold</item></style>
     <style name="WL.CSub"><item name="android:textSize">13sp</item><item name="android:textColor">#E6FFFFFF</item></style>
     <style name="WL.CTemp"><item name="android:textSize">38sp</item><item name="android:textStyle">bold</item></style>
+    <style name="WL.CDays"><item name="android:textSize">19sp</item><item name="android:textStyle">bold</item><item name="android:textColor">#FFFFB3A6</item></style>
     <style name="WL.Divider"><item name="android:background">#80FFFFFF</item></style>
 
     <!-- Widget chữ tối -->
@@ -60,5 +61,6 @@
     <style name="WD.CPlace"><item name="android:textSize">14sp</item><item name="android:textStyle">bold</item></style>
     <style name="WD.CSub"><item name="android:textSize">13sp</item><item name="android:textColor">#FF5E5A55</item></style>
     <style name="WD.CTemp"><item name="android:textSize">38sp</item><item name="android:textStyle">bold</item></style>
+    <style name="WD.CDays"><item name="android:textSize">19sp</item><item name="android:textStyle">bold</item><item name="android:textColor">#FFD23A2E</item></style>
     <style name="WD.Divider"><item name="android:background">#26000000</item></style>
 </resources>

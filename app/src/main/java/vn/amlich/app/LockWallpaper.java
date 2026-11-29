@@ -80,7 +80,7 @@ final class LockWallpaper {
             java.util.Set<Integer> off = new java.util.HashSet<>(), dv = new java.util.HashSet<>();
             java.util.Map<Integer, String> names = CalendarDrawer.names(from, to, EventSource.all(c), off);
             for (DeviceCalendar.Ev e : Widgets.device(c, from, to)) dv.add(e.jd);
-            new CalendarDrawer(i.year, i.month).drawCard(cv, cw, calH, t, -1, names.keySet(), dv, null, off);
+            new CalendarDrawer(i.year, i.month).drawCard(cv, cw, calH, t, -1, names.keySet(), dv, null, off, false);
             cv.restore();
             y += calH;
         }

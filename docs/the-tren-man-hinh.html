@@ -25,16 +25,19 @@ h1{font-size:26px;margin:0}.lead{color:var(--muted);margin:4px 0 0;max-width:72c
 .glass::after{content:"";position:absolute;left:3px;right:3px;top:3px;height:38%;border-radius:6cqw 6cqw 0 0;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none}
 .glass>*{position:relative;z-index:1}
 /* ---- thẻ 4x2 ---- */
-.c42{aspect-ratio:1.9/1;display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto minmax(0,1fr)}
+.c42{aspect-ratio:1.9/1;display:grid;grid-template-columns:38% 1fr;grid-template-rows:auto minmax(0,1fr)}
 .c42 .hi{grid-column:1/-1;display:flex;align-items:center;gap:2cqw;padding:2.6cqw 3cqw 1.8cqw 4.5cqw;border-bottom:1px solid rgba(0,0,0,.1);font-weight:800;font-size:4.5cqw;white-space:nowrap}
 .c42 .hi .g{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .nm{color:var(--orange)}
+.cdr .nm{color:var(--red)}
+.cdv{flex:none;font-weight:700;color:#3A3A3A;font-variant-numeric:tabular-nums}
+.cdv b{color:var(--red);font-size:5.4cqw;font-weight:800}
 .c42 .lp{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid rgba(0,0,0,.1);margin:2cqw 0;padding:0 1cqw}
-.c42 .d{font-weight:800;font-size:6.2cqw;color:var(--red);line-height:1.1;white-space:nowrap}
+.c42 .d{font-weight:800;font-size:5.6cqw;color:var(--red);line-height:1.1;white-space:nowrap}
 .c42 .w{font-weight:700;font-size:3.7cqw;letter-spacing:.14em;text-transform:uppercase;color:#5E5A55;white-space:nowrap}
-.c42 .clk{font-family:var(--f-num);font-weight:600;font-size:16.5cqw;line-height:1}
+.c42 .clk{font-family:var(--f-num);font-weight:600;font-size:15cqw;line-height:1}
 .c42 .clk span{color:var(--orange)}
-.c42 .l{display:flex;align-items:center;gap:1.2cqw;font-weight:800;font-size:4.3cqw;color:var(--red);white-space:nowrap}
+.c42 .l{display:flex;align-items:center;gap:1cqw;font-weight:800;font-size:3.9cqw;color:var(--red);white-space:nowrap}
 .c42 .l svg{width:6cqw;height:6cqw;display:block}
 .c42 .rp{padding:1.6cqw 2.6cqw 2.4cqw 2cqw;min-width:0;min-height:0;overflow:hidden}
 .mini{height:100%;border-radius:2.6cqw;overflow:hidden;display:grid;grid-template-rows:auto 1fr;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.32));border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 2px 8px rgba(0,0,0,.08)}
@@ -107,23 +110,43 @@ button:focus-visible,input:focus-visible{outline:2px solid #1F7A5C;outline-offse
 .sc .d.t b,.sc .d.t i{color:#fff}
 .sc .d .nm2{color:var(--red);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;padding:0 1px}
 /* cỡ chữ cho thẻ nhỏ và widget lớn */
-.sc.sm{padding:1.3cqw 1.4cqw 1cqw}.sc.sm .tt{font-size:3cqw;padding-bottom:.5cqw}.sc.sm .hd{font-size:2.3cqw;padding-bottom:.4cqw}.sc.sm .d{line-height:1}.sc.sm .d b{font-size:2.6cqw}.sc.sm .d i{font-size:1.55cqw}
-.sc.sm .d.t .ci{width:6.2cqw;height:5.6cqw}
+.sc.sm{padding:1.2cqw 1cqw .8cqw}.sc.sm .hd{font-size:3cqw;padding-bottom:.3cqw}.sc.sm .d{flex-direction:row;align-items:baseline;justify-content:center;gap:.25cqw;line-height:1}.sc.sm .d b{font-size:3.45cqw}.sc.sm .d i{font-size:1.9cqw}
+.sc.sm .d.t .ci{flex-direction:row;align-items:baseline;gap:.25cqw}
+.sc.sm .d.t .ci{width:8.4cqw;height:5.6cqw;justify-content:center;align-items:center}
 .sc.lg{margin-top:1.5cqw;padding:2.4cqw 2cqw 1.6cqw}
 .sc.lg .tt{font-size:4.6cqw;padding-bottom:1.2cqw}.sc.lg .tt span{font-size:3.4cqw}.sc.lg .hd{font-size:3.3cqw;padding-bottom:.6cqw}
 .sc.lg .d{padding:.6cqw 0}.sc.lg .d b{font-size:4.6cqw}.sc.lg .d i{font-size:2.7cqw}.sc.lg .d .nm2{font-size:2cqw}
 .sc.lg .d.t .ci{width:11cqw;height:10cqw}
+
+/* ---- nền trong như thư mục, chữ trắng ---- */
+.glass.clear{color:#fff;background:linear-gradient(180deg,rgba(150,145,140,calc(.38*var(--a))),rgba(110,105,100,calc(.34*var(--a))));
+  border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px rgba(0,0,0,.08);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.glass.clear::after{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0))}
+.glass.clear .hi{border-bottom-color:rgba(255,255,255,.35)}
+.glass.clear .lp{border-right-color:rgba(255,255,255,.35)}
+.glass.clear .w,.glass.clear .cdv{color:rgba(255,255,255,.92)}
+.glass.clear .nm,.glass.clear .cdr .nm,.glass.clear .cdv b,.glass.clear .d,.glass.clear .l{color:#FFB3A6}
+.glass.clear .clk span{color:#FFA05C}
+.glass.clear .sc{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.glass.clear .sc .d b{color:#fff}
+.glass.clear .sc .d i{color:rgba(255,255,255,.78)}
+.glass.clear .sc .d i.f{color:#FFB3A6}
+.glass.clear .sc .hd .wk{color:#A9D1FF}.glass.clear .sc .hd .t7{color:#9BEBB4}.glass.clear .sc .hd .cn{color:#FF9C8F}
+.glass.clear .sc .tt b{color:#fff}.glass.clear .sc .tt span{color:#FFB3A6}
+.glass.clear .c46 .cd,.glass.clear .cd{background:rgba(255,255,255,.14)}
+.glass.clear .dl b,.glass.clear .wdr .wd{color:#FFB3A6}
 </style>
 <div class="wrap">
 <h1>Bản 1.0.5 trên màn hình của bạn</h1>
-<p class="lead">Thẻ 4×2 bên phải là lịch vạn niên thu nhỏ, nền kính 3D, chữ to hơn. Widget 4×6 ghi đủ Dương lịch và Âm lịch bên cạnh đồng hồ. Phần widget cũ trong ảnh màn hình được làm mờ để dễ nhìn.</p>
+<p class="lead">Thẻ 4×2: dòng trên cùng là đếm ngược (thay cho câu chào), bên phải là lịch vạn niên thu nhỏ, nền kính 3D. Widget 4×6 ghi đủ Dương lịch và Âm lịch bên cạnh đồng hồ. Phần widget cũ trong ảnh màn hình được làm mờ để dễ nhìn.</p>
 <div class="stage">
   <div class="col"><span class="cap">Thẻ 4×2</span><div class="phone"><div class="screen"><div class="erase" style="top:9.6%;height:22.6%"></div><div class="slot" style="top:10.2%" id="s42"></div></div></div></div>
   <div class="col"><span class="cap">Widget toàn màn hình 4×6</span><div class="phone"><div class="screen"><div class="erase" style="top:6.6%;height:80%"></div><div class="slot" style="top:7.2%" id="s46"></div></div></div></div>
   <div class="side">
     <div class="ctrl">
+      <div><label>Nền</label><div class="seg" id="segBg"><button type="button" data-v="clear" aria-pressed="true">Trong như thư mục</button><button type="button" data-v="" aria-pressed="false">Kính sáng</button></div></div>
       <div><label>Thẻ 4×2: bên phải hiển thị</label><div class="seg" id="segR"><button type="button" data-v="cal" aria-pressed="true">Lịch tháng</button><button type="button" data-v="wx" aria-pressed="false">Thời tiết</button></div></div>
-      <div><label for="alpha">Độ đậm kính: <span id="alphaV">100%</span></label><input type="range" id="alpha" min="40" max="100" step="5" value="100"></div>
+      <div><label for="alpha">Độ đậm kính: <span id="alphaV">100%</span></label><input type="range" id="alpha" min="40" max="200" step="10" value="100"></div>
     </div>
     <p class="note">Trên điện thoại: giữ lâu thẻ 4×2 → biểu tượng bút → "Bên phải hiển thị" để đổi giữa lịch tháng và thời tiết. Thời tiết trong demo là ví dụ.</p>
   </div>
@@ -290,7 +313,7 @@ const HOL=[['Thành lập QĐND VN',22,12,0,0],['Đêm Giáng sinh',24,12,0,0],[
 const pad=n=>String(n).padStart(2,'0');
 const cache=new Map();const info=jd=>{let x=cache.get(jd);if(!x){x=dayInfo(jd);cache.set(jd,x)}return x};
 const evOn=jd=>{const i=info(jd);return HOL.filter(([n,d,m,l])=>l?(i.lunar.d===d&&i.lunar.m===m&&!i.lunar.leap):(i.d===d&&i.m===m))};
-let st={r:'cal',a:1};
+let st={r:'cal',a:1,bg:'clear'};
 function greet(){const h=new Date().getHours();return (h<5?'Đêm khuya bình yên':h<11?'Buổi sáng an lành':h<13?'Buổi trưa vui vẻ':h<18?'Buổi chiều thư thái':h<22?'Buổi tối ấm áp':'Chúc ngủ ngon')+', <b class="nm">Cao Hoài Ngọc</b>';}
 function grid(i,T,cls,full){const first=jdFromDate(1,i.m,i.y),lead=((first+1)%7+6)%7,dim=new Date(i.y,i.m,0).getDate(),rows=Math.ceil((lead+dim)/7);let h='';
   for(let k=0;k<rows*7;k++){const jd=first-lead+k,x=info(jd),o=x.m!==i.m,ev=o?[]:evOn(jd);
@@ -300,14 +323,15 @@ function grid(i,T,cls,full){const first=jdFromDate(1,i.m,i.y),lead=((first+1)%7+
   const L1=info(first).lunar,L2=info(first+dim-1).lunar;
   const lm=L1.m===L2.m?'tháng '+L1.m:'tháng '+L1.m+(L1.leap?' nhuận':'')+' – '+L2.m+(L2.leap?' nhuận':'');
   const title=full?`<b>Tháng ${i.m}/${i.y}</b><span>Âm lịch ${lm} · ${yearName(L1.y)}</span>`:`<b>Ngày ${i.d} tháng ${i.m}</b><span>ÂL ${i.lunar.d}/${i.lunar.m}</span>`;
-  return `<div class="sc ${full?'lg':'sm'}"><div class="tt">${title}</div><div class="hd">${['T2','T3','T4','T5','T6','T7','CN'].map((x,k)=>'<span class="'+(k===6?'cn':k===5?'t7':'wk')+'">'+x+'</span>').join('')}</div><div class="gd" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${h}</div></div>`;}
+  return `<div class="sc ${full?'lg':'sm'}">${full?`<div class="tt">${title}</div>`:''}<div class="hd">${['T2','T3','T4','T5','T6','T7','CN'].map((x,k)=>'<span class="'+(k===6?'cn':k===5?'t7':'wk')+'">'+x+'</span>').join('')}</div><div class="gd" style="grid-template-rows:repeat(${rows},minmax(0,1fr))">${h}</div></div>`;}
 function render(){
   const n=new Date(),T=jdFromDate(n.getDate(),n.getMonth()+1,n.getFullYear()),i=info(T),tet=lunar2solar(1,1,i.lunar.y+1,0);
   const right=st.r==='cal'?grid(i,T,'mini',false):`<div class="wx"><div class="r1"><b>📍 TP.HCM</b><span>25°/31°</span></div><div class="r2"><span style="font-size:8cqw">☁️</span><span class="tp">27°</span><span>Âm u</span></div><div>${WDS[(T+2)%7]} 🌦️ 25°/32°  ${WDS[(T+3)%7]} ⛈️ 24°/32°</div><div class="r4">${i.canChiYear} · Tết còn <b style="color:var(--red)">${tet-T}</b> ngày</div></div>`;
-  document.getElementById('s42').innerHTML=`<div class="glass c42" style="--a:${st.a}"><div class="hi"><span class="g">${greet()}</span>${st.r==='wx'?'<span class="rf">⟳ '+pad(n.getHours())+':'+pad(n.getMinutes())+'</span>':''}</div>
+  const [td,tm,ty]=jdToDate(tet);
+  document.getElementById('s42').innerHTML=`<div class="glass c42 ${st.bg}" style="--a:${st.a}"><div class="hi cdr"><span class="g">⏳ <b class="nm">Tết ${yearName(i.lunar.y+1)}</b> còn</span><span class="cdv"><b>${tet-T-1}</b> ngày <span id="cdt" data-t="${new Date(ty,tm-1,td).getTime()}">--:--:--</span></span>${st.r==='wx'?'<span class="rf">⟳ '+pad(n.getHours())+':'+pad(n.getMinutes())+'</span>':''}</div>
     <div class="lp"><div class="d">${pad(i.d)}/${pad(i.m)}/${i.y}</div><div class="w">${WDN[i.weekday]}</div><div class="clk">${pad(n.getHours())}:<span>${pad(n.getMinutes())}</span></div><div class="l">${moonSvg(T,30,true)}ÂL ${pad(i.lunar.d)}/${pad(i.lunar.m)}/${i.lunar.y}</div></div>
     <div class="rp">${right}</div></div>`;
-  document.getElementById('s46').innerHTML=`<div class="glass c46" style="--a:${st.a}">
+  document.getElementById('s46').innerHTML=`<div class="glass c46 ${st.bg}" style="--a:${st.a}">
     <div class="top"><div class="bigclk">${pad(n.getHours())}:${pad(n.getMinutes())}</div><div class="dl">Dương lịch<b>${pad(i.d)}/${pad(i.m)}/${i.y}</b>Âm lịch<b>${pad(i.lunar.d)}/${pad(i.lunar.m)}/${i.lunar.y}</b></div></div>
     <div class="gr">${greet()}</div>
     <div class="wdr"><span class="wd">${WDN[i.weekday]}</span>${moonSvg(T,30,true)}<span class="mo">Tuần 48</span></div>
@@ -319,7 +343,9 @@ function render(){
     <div class="sl">“ Kiến tha lâu cũng đầy tổ.</div></div>`;
 }
 function dateStr(jd){const[d,m,y]=jdToDate(jd);return pad(d)+'/'+pad(m)+'/'+y;}
+document.querySelectorAll('#segBg button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#segBg button').forEach(x=>x.setAttribute('aria-pressed',x===b));st.bg=b.dataset.v;render();tick();});
 document.querySelectorAll('#segR button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#segR button').forEach(x=>x.setAttribute('aria-pressed',x===b));st.r=b.dataset.v;render();});
 const a=document.getElementById('alpha');a.oninput=()=>{st.a=a.value/100;document.getElementById('alphaV').textContent=a.value+'%';render();};
-render();setInterval(render,15000);
+function tick(){const e=document.getElementById('cdt');if(!e)return;let ms=Math.max(0,+e.dataset.t-Date.now());const s=Math.floor(ms/1000)%86400;e.textContent=pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);}
+render();tick();setInterval(()=>{render();tick();},15000);setInterval(tick,1000);
 </script>

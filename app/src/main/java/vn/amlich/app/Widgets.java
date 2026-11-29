@@ -58,6 +58,16 @@ final class Widgets {
         return l;
     }
 
+    /** Id của các widget thẻ đồng hồ và toàn màn hình (đổi nền khi nâng cấp). */
+    static int[] clockAndFullIds(Context c) {
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int[] a = m.getAppWidgetIds(new ComponentName(c, ClockWidget.class)), b = m.getAppWidgetIds(new ComponentName(c, FullWidget.class));
+        int[] r = new int[a.length + b.length];
+        System.arraycopy(a, 0, r, 0, a.length);
+        System.arraycopy(b, 0, r, a.length, b.length);
+        return r;
+    }
+
     static boolean hasKind(Context c, int kind) {
         return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, PROVIDERS[kind])).length > 0;
     }
@@ -125,7 +135,8 @@ final class Widgets {
 
     static RemoteViews build(Context c, int id, int kind, Prefs.Style st, Bundle opt) {
         RemoteViews v = new RemoteViews(c.getPackageName(), st.dark ? DARK[kind] : LIGHT[kind]);
-        if (st.isGlass()) v.setImageViewResource(R.id.bg, R.drawable.widget_bg_glass);
+        if (st.isClear()) v.setImageViewResource(R.id.bg, R.drawable.widget_bg_clear);
+        else if (st.isGlass()) v.setImageViewResource(R.id.bg, R.drawable.widget_bg_glass);
         else v.setInt(R.id.bg, "setColorFilter", 0xFF000000 | st.bg);
         v.setInt(R.id.bg, "setImageAlpha", Math.round(st.alpha * 2.55f));
         v.setOnClickPendingIntent(R.id.root, open(c, kind));
@@ -199,7 +210,7 @@ final class Widgets {
                 v.setTextViewText(R.id.slogan, slogan);
                 break;
             case CLOCK: {
-                v.setTextViewText(R.id.greet, greet(c));
+                clockCountdown(v, Prefs.countdown(c, id), t, st.dark);
                 v.setTextViewText(R.id.date, dmy(i));
                 v.setTextViewText(R.id.wd, DayInfo.WEEKDAY[i.weekday].toUpperCase());
                 v.setImageViewBitmap(R.id.moon, MoonDrawer.bitmap((int) (20 * dens), i.moon().angle, true));
@@ -219,7 +230,7 @@ final class Widgets {
                     int from = LunarCalendar.jdFromDate(1, i.month, i.year), to = from + Holidays.daysInMonth(i.month, i.year) - 1;
                     Set<Integer> off = new HashSet<>();
                     Map<Integer, String> names = CalendarDrawer.names(from, to, EventSource.all(c), off);
-                    new CalendarDrawer(i.year, i.month).drawMini(new Canvas(mb), mb.getWidth(), mb.getHeight(), t, names.keySet(), off);
+                    new CalendarDrawer(i.year, i.month).drawMini(new Canvas(mb), mb.getWidth(), mb.getHeight(), t, names.keySet(), off, !st.dark);
                     v.setImageViewBitmap(R.id.mcal, mb);
                     break;
                 }
@@ -271,9 +282,37 @@ final class Widgets {
         ev.addAll(names.keySet());
         for (DeviceCalendar.Ev e : devs) if (e.jd >= from && e.jd <= to) dv.add(e.jd);
         CalendarDrawer d = new CalendarDrawer(i.year, i.month);
-        if (Prefs.calCard(c)) d.drawCard(new Canvas(b), b.getWidth(), b.getHeight(), t, -1, ev, dv, names, off);
+        if (Prefs.calCard(c)) d.drawCard(new Canvas(b), b.getWidth(), b.getHeight(), t, -1, ev, dv, names, off, !st.dark);
         else d.draw(new Canvas(b), b.getWidth(), b.getHeight(), t, -1, st.dark ? CalendarDrawer.darkOnLight() : CalendarDrawer.lightOnDark(), ev, dv);
         return b;
+    }
+
+    /** Dòng đếm ngược trên thẻ 4x2: "⏳ Tết Đinh Mùi còn 68 ngày 10:41:22". */
+    static void clockCountdown(RemoteViews v, Countdown cd, int t, boolean dark) {
+        int target = cd.targetJd(t);
+        SpannableStringBuilder b = new SpannableStringBuilder("⏳ ");
+        int s = b.length();
+        b.append(cd.title(t));
+        b.setSpan(new ForegroundColorSpan(dark ? 0xFFD23A2E : 0xFFFFB3A6), s, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (target > t) {
+            b.append(" còn");
+            v.setTextViewText(R.id.cdDays, String.valueOf(target - t - 1));
+            v.setViewVisibility(R.id.cdDays, View.VISIBLE);
+            v.setViewVisibility(R.id.cdUnit, View.VISIBLE);
+            Calendar mid = Calendar.getInstance();
+            mid.add(Calendar.DAY_OF_MONTH, 1);
+            mid.set(Calendar.HOUR_OF_DAY, 0); mid.set(Calendar.MINUTE, 0); mid.set(Calendar.SECOND, 0); mid.set(Calendar.MILLISECOND, 0);
+            v.setChronometer(R.id.cdChrono, SystemClock.elapsedRealtime() + (mid.getTimeInMillis() - System.currentTimeMillis()), "%s", true);
+            v.setChronometerCountDown(R.id.cdChrono, true);
+            v.setViewVisibility(R.id.cdChrono, View.VISIBLE);
+        } else {
+            b.insert(2, target == t ? "Hôm nay: " : "Đã qua: ");
+            if (target == t) b.append(" 🎉");
+            v.setViewVisibility(R.id.cdDays, View.GONE);
+            v.setViewVisibility(R.id.cdUnit, View.GONE);
+            v.setViewVisibility(R.id.cdChrono, View.GONE);
+        }
+        v.setTextViewText(R.id.greet, b);
     }
 
     /** Dòng sự kiện: cuộc họp hôm nay, ngày mai (có giờ) trước, rồi ngày lễ và sự kiện. */
