@@ -34,7 +34,7 @@ final class TabCalendar {
 
         DayInfo first = DayInfo.of(LunarCalendar.jdFromDate(1, m, y));
         TextView sub = ui.tv("Âm lịch: tháng " + first.lunar.month + (first.lunar.leap ? " nhuận" : "") + " năm " + DayInfo.yearName(first.lunar.year)
-                + "\n● hoàng đạo  ● sự kiện  ● Google, Outlook", 12, Ui.MUTED);
+                + "\nChữ đỏ dưới ô: ngày lễ, sự kiện. Chạm một ngày để xem chi tiết.", 12, Ui.MUTED);
         sub.setGravity(Gravity.CENTER);
         sub.setPadding(0, ui.dp(4), 0, ui.dp(6));
         body.addView(sub);
@@ -114,7 +114,7 @@ final class TabCalendar {
         @Override protected void onMeasure(int w, int h) {
             int width = MeasureSpec.getSize(w);
             float cell = width / 7f;
-            setMeasuredDimension(width, (int) ((cell * 1.25f * drawer.rows) / 0.91f));
+            setMeasuredDimension(width, (int) ((cell * 1.18f * drawer.rows + width * 0.06f) / 0.85f));
         }
 
         @Override protected void onDraw(Canvas c) {

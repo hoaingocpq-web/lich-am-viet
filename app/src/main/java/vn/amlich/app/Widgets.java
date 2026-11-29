@@ -143,7 +143,7 @@ final class Widgets {
             case LARGE:
             case FULL: {
                 v.setTextViewText(R.id.greet, greet(c));
-                v.setTextViewText(R.id.month, "W" + i.isoWeek() + " · T" + i.month + "/" + i.year);
+                v.setTextViewText(R.id.month, kind == FULL ? "Tuần " + i.isoWeek() : "W" + i.isoWeek() + " · T" + i.month + "/" + i.year);
                 v.setTextViewText(R.id.wd, DayInfo.WEEKDAY[i.weekday]);
                 v.setTextViewText(R.id.l1, redDate(kind == FULL ? "Dương lịch\n" : "Dương lịch ", dmy(i), null, st.dark));
                 v.setTextViewText(R.id.l2, redDate(kind == FULL ? "Âm lịch\n" : "Âm lịch ", lunarDmy(i), kind == FULL ? null : " · " + i.canChiYear, st.dark));

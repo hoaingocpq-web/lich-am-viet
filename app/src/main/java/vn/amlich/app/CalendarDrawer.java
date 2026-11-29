@@ -101,143 +101,165 @@ final class CalendarDrawer {
         }
     }
 
-    // ===== Kiểu lịch vạn niên: thẻ nền sáng, nổi bật trên mọi hình nền =====
-    float cardHeaderH(float h) { return Math.max(h * 0.09f, 1); }
+    // ===== Kiểu lịch kính (giống lịch Samsung) kèm âm lịch =====
+    static final int WK = 0xFF1F5FA8, T7 = 0xFF1E7F45, CN = 0xFFD23A2E, INK = 0xFF141414, LUNAR = 0xFF7A7068;
 
-    /**
-     * Vẽ lịch tháng dạng thẻ: dải tiêu đề đỏ, lưới ô, số dương đậm, ngày âm bên dưới,
-     * chấm xanh ngày hoàng đạo, tên ngày lễ màu đỏ khi ô đủ cao.
-     */
-    void drawCard(Canvas c, float w, float h, int todayJd, int selJd, Set<Integer> events, Set<Integer> device,
-                  java.util.Map<Integer, String> names, Set<Integer> offDays) {
+    float titleH(float h, boolean mini) { return h * (mini ? 0.15f : 0.085f); }
+    float headH(float h, boolean mini) { return h * (mini ? 0.115f : 0.065f); }
+
+    /** Nền kính trong: sáng ở trên, trong hơn ở dưới, viền sáng. */
+    static void glass(Canvas c, float w, float h, float rad) {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        float rad = Math.min(w, h) * 0.04f;
-        RectF all = new RectF(0, 0, w, h);
-        android.graphics.Path clip = new android.graphics.Path();
-        clip.addRoundRect(all, rad, rad, android.graphics.Path.Direction.CW);
-        c.save();
-        c.clipPath(clip);
-        p.setColor(0xF7FFFFFF);
-        c.drawRect(all, p);
-        float hh = cardHeaderH(h), cw = w / 7f, ch = (h - hh) / rows;
-        p.setColor(0xFFC62828);
-        c.drawRect(0, 0, w, hh, p);
+        RectF r = new RectF(0.75f, 0.75f, w - 0.75f, h - 0.75f);
+        p.setShader(new android.graphics.LinearGradient(0, 0, 0, h, 0xC0FFFFFF, 0x80FFFFFF, android.graphics.Shader.TileMode.CLAMP));
+        c.drawRoundRect(r, rad, rad, p);
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1.5f, w / 300f));
+        p.setColor(0xE6FFFFFF);
+        c.drawRoundRect(r, rad, rad, p);
+    }
+
+    /** Tiêu đề: trái đậm, phải đỏ. */
+    static void title(Canvas c, float x, float y, float w, float size, String left, String right) {
+        Paint l = new Paint(Paint.ANTI_ALIAS_FLAG);
+        l.setTypeface(Typeface.DEFAULT_BOLD);
+        l.setTextSize(size);
+        l.setColor(INK);
+        float lw = l.measureText(left);
+        c.drawText(left, x, y, l);
+        Paint r = new Paint(l);
+        r.setColor(CN);
+        r.setTextSize(size * 0.82f);
+        r.setTextAlign(Paint.Align.RIGHT);
+        String rt = ellipsize(r, right, w - lw - size);
+        c.drawText(rt, x + w, y, r);
+    }
+
+    void header(Canvas c, float x0, float y, float cw, float size) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setTextAlign(Paint.Align.CENTER);
         p.setTypeface(Typeface.DEFAULT_BOLD);
-        p.setTextSize(Math.min(hh * 0.55f, cw * 0.3f));
-        p.setColor(0xFFFFFFFF);
-        for (int i = 0; i < 7; i++) c.drawText(HEAD[i], cw * i + cw / 2, hh * 0.68f, p);
-        float num = Math.min(ch * 0.4f, cw * 0.44f);
-        boolean withNames = names != null && ch > num * 2.25f;
-        if (withNames) num = Math.min(ch * 0.34f, cw * 0.42f);
-        float lun = num * 0.5f, nameSize = Math.max(num * 0.32f, 1);
-        Paint grid = new Paint();
-        grid.setColor(0x1F000000);
-        grid.setStrokeWidth(Math.max(1, w / 400f));
-        for (int r = 1; r < rows; r++) c.drawLine(0, hh + ch * r, w, hh + ch * r, grid);
-        for (int k = 1; k < 7; k++) c.drawLine(cw * k, hh, cw * k, h, grid);
-        RectF cell = new RectF();
+        p.setTextSize(size);
+        for (int i = 0; i < 7; i++) {
+            p.setColor(i == 6 ? CN : i == 5 ? T7 : WK);
+            c.drawText(HEAD[i], x0 + cw * i + cw / 2, y, p);
+        }
+    }
+
+    /** Ô hôm nay: vuông bo góc tô đỏ, viền trắng, đổ bóng. */
+    static void todayBox(Canvas c, float cx, float cy, float bw, float bh) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        RectF r = new RectF(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2);
+        float rad = Math.min(bw, bh) * 0.24f;
+        p.setColor(0xFFC62828);
+        p.setShadowLayer(bh * 0.12f, 0, bh * 0.05f, 0x8CC62828);
+        c.drawRoundRect(r, rad, rad, p);
+        p.clearShadowLayer();
+        p.setShader(new android.graphics.LinearGradient(0, r.top, 0, r.bottom, 0xFFF25E4F, 0xFFC62828, android.graphics.Shader.TileMode.CLAMP));
+        c.drawRoundRect(r, rad, rad, p);
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1.5f, bh * 0.06f));
+        p.setColor(0xE6FFFFFF);
+        c.drawRoundRect(r, rad, rad, p);
+    }
+
+    String lunarMonthsText() {
+        int first = LunarCalendar.jdFromDate(1, month, year), last = first + Holidays.daysInMonth(month, year) - 1;
+        LunarCalendar.Lunar a = DayInfo.of(first).lunar, b = DayInfo.of(last).lunar;
+        String m = a.month == b.month && a.leap == b.leap ? "tháng " + a.month + (a.leap ? " nhuận" : "")
+                : "tháng " + a.month + (a.leap ? " nhuận" : "") + " – " + b.month + (b.leap ? " nhuận" : "");
+        return "Âm lịch " + m + " · " + DayInfo.yearName(a.year);
+    }
+
+    /** Lịch tháng cỡ lớn (widget 4x5, 4x6, trong app, màn hình khóa): số dương, ngày âm, tên ngày lễ. */
+    void drawCard(Canvas c, float w, float h, int todayJd, int selJd, Set<Integer> events, Set<Integer> device,
+                  java.util.Map<Integer, String> names, Set<Integer> offDays) {
+        float pad = w * 0.03f, rad = Math.min(w, h) * 0.05f;
+        glass(c, w, h, rad);
+        float th = titleH(h, false), hh = headH(h, false);
+        float iw = w - 2 * pad;
+        title(c, pad + iw * 0.01f, pad + th * 0.7f, iw * 0.98f, Math.min(th * 0.62f, w * 0.05f), "Tháng " + month + "/" + year, lunarMonthsText());
+        float cw = iw / 7f, top = pad + th;
+        header(c, pad, top + hh * 0.72f, cw, Math.min(hh * 0.66f, cw * 0.32f));
+        float gy = top + hh, ch = (h - pad - gy) / rows;
+        float num = Math.min(ch * 0.4f, cw * 0.4f);
+        boolean withNames = names != null && ch > num * 2.4f;
+        if (withNames) num = Math.min(ch * 0.34f, cw * 0.38f);
+        float lun = num * 0.56f, nameSize = num * 0.36f;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTextAlign(Paint.Align.CENTER);
         for (int k = 0; k < rows * 7; k++) {
             int jd = firstJd + k, col = k % 7, row = k / 7;
             DayInfo i = DayInfo.of(jd);
             boolean other = i.month != month, today = jd == todayJd;
-            float x = cw * col, y = hh + ch * row;
-            cell.set(x, y, x + cw, y + ch);
-            if (today) {
-                Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
-                t.setColor(0xFFFFE3C2); c.drawRect(cell, t);
-                t.setStyle(Paint.Style.STROKE); t.setStrokeWidth(Math.max(2, num * 0.08f)); t.setColor(0xFFE5A04B);
-                c.drawRect(cell.left + 1, cell.top + 1, cell.right - 1, cell.bottom - 1, t);
-            } else if (jd == selJd) {
-                Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
-                t.setStyle(Paint.Style.STROKE); t.setStrokeWidth(Math.max(2, num * 0.08f)); t.setColor(0xFFC62828);
-                c.drawRect(cell.left + 1, cell.top + 1, cell.right - 1, cell.bottom - 1, t);
+            float cx = pad + cw * col + cw / 2, y = gy + ch * row;
+            float block = num + lun * 1.15f;
+            float by = y + (withNames ? ch * 0.08f : (ch - block) / 2);
+            if (today) todayBox(c, cx, by + block / 2, Math.min(cw * 0.84f, block * 1.7f), block * 1.32f);
+            else if (jd == selJd) {
+                Paint s = new Paint(Paint.ANTI_ALIAS_FLAG);
+                s.setStyle(Paint.Style.STROKE); s.setStrokeWidth(Math.max(2, num * 0.08f)); s.setColor(0xFFC62828);
+                float bw = Math.min(cw * 0.84f, block * 1.7f), bh = block * 1.32f, cy = by + block / 2;
+                c.drawRoundRect(new RectF(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2), bh * 0.24f, bh * 0.24f, s);
             }
-            int alpha = other ? 80 : 255;
-            boolean off = offDays != null && offDays.contains(jd);
-            int color = col == 6 || off ? 0xFFC62828 : col == 5 ? 0xFF1E7F45 : 0xFF1E1A16;
             p.setTypeface(Typeface.DEFAULT_BOLD);
             p.setTextSize(num);
-            p.setColor(color); p.setAlpha(alpha);
-            float base = y + (withNames ? ch * 0.38f : ch * 0.47f) + num * 0.35f;
-            c.drawText(String.valueOf(i.day), x + cw / 2, base, p);
-            if (i.hoangDao && !other) {
-                Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
-                d.setColor(0xFF2E9E4F);
-                c.drawCircle(x + cw * 0.84f, y + ch * 0.16f, Math.max(1.5f, num * 0.1f), d);
-            }
+            p.setColor(today ? 0xFFFFFFFF : INK);
+            p.setAlpha(other ? 85 : 255);
+            c.drawText(String.valueOf(i.day), cx, by + num * 0.86f, p);
             boolean first = i.lunar.day == 1;
             p.setTypeface(first ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             p.setTextSize(lun);
-            p.setColor(first ? 0xFFC62828 : 0xFF6B5A48); p.setAlpha(alpha);
-            float lunY = base + lun * 1.25f;
-            c.drawText(first ? i.lunar.day + "/" + i.lunar.month : String.valueOf(i.lunar.day), x + cw / 2, lunY, p);
-            if (other) continue;
-            String nm = withNames ? names.get(jd) : null;
-            if (nm != null) {
-                p.setTypeface(Typeface.DEFAULT);
-                p.setTextSize(nameSize);
-                p.setColor(0xFFC62828);
-                c.drawText(ellipsize(p, nm, cw - nameSize * 0.6f), x + cw / 2, Math.min(y + ch - nameSize * 0.45f, lunY + nameSize * 1.5f), p);
-            } else {
-                boolean ev = events != null && events.contains(jd), dv = device != null && device.contains(jd);
-                float dy = lunY + lun * 0.65f, r = Math.max(1.5f, lun * 0.2f);
-                Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
-                if (ev && dv) {
-                    d.setColor(0xFFD08A00); c.drawCircle(x + cw / 2 - r * 1.4f, dy, r, d);
-                    d.setColor(0xFF2F6FB5); c.drawCircle(x + cw / 2 + r * 1.4f, dy, r, d);
-                } else if (ev || dv) {
-                    d.setColor(ev ? 0xFFD08A00 : 0xFF2F6FB5); c.drawCircle(x + cw / 2, dy, r, d);
+            p.setColor(today ? 0xFFFFFFFF : first ? CN : LUNAR);
+            p.setAlpha(other ? 85 : 255);
+            c.drawText(first ? i.lunar.day + "/" + i.lunar.month : String.valueOf(i.lunar.day), cx, by + num + lun * 0.95f, p);
+            if (withNames && !other) {
+                String nm = names.get(jd);
+                if (nm != null) {
+                    p.setTypeface(Typeface.DEFAULT_BOLD);
+                    p.setTextSize(nameSize);
+                    p.setColor(CN);
+                    p.setAlpha(255);
+                    c.drawText(ellipsize(p, nm, cw - nameSize * 0.4f), cx, Math.min(y + ch - nameSize * 0.35f, by + block + nameSize * 1.9f), p);
                 }
             }
         }
-        c.restore();
     }
 
-    /** Lịch tháng thu nhỏ cho thẻ 4x2: số to, không ghi ngày âm, hôm nay tô đỏ, chấm xanh hoàng đạo. */
+    /** Lịch tháng thu nhỏ cho thẻ 4x2: tiêu đề "Ngày d tháng m", thứ có màu, ngày âm nhỏ, hôm nay ô đỏ. */
     void drawMini(Canvas c, float w, float h, int todayJd, Set<Integer> events, Set<Integer> offDays) {
+        float pad = Math.min(w, h) * 0.05f, rad = Math.min(w, h) * 0.08f;
+        glass(c, w, h, rad);
+        DayInfo t = DayInfo.of(todayJd);
+        float th = titleH(h, true), hh = headH(h, true), iw = w - 2 * pad;
+        title(c, pad + iw * 0.02f, pad + th * 0.72f, iw * 0.96f, Math.min(th * 0.62f, w * 0.058f),
+                "Ngày " + t.day + " tháng " + t.month, "ÂL " + t.lunar.day + "/" + t.lunar.month);
+        float cw = iw / 7f, top = pad + th;
+        header(c, pad, top + hh * 0.75f, cw, Math.min(hh * 0.72f, cw * 0.36f));
+        float gy = top + hh, ch = (h - pad * 0.8f - gy) / rows;
+        float num = Math.min(ch * 0.52f, cw * 0.44f), lun = num * 0.56f;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        float rad = Math.min(w, h) * 0.07f;
-        RectF all = new RectF(0, 0, w, h);
-        android.graphics.Path clip = new android.graphics.Path();
-        clip.addRoundRect(all, rad, rad, android.graphics.Path.Direction.CW);
-        c.save();
-        c.clipPath(clip);
-        p.setColor(0xF2FFFFFF);
-        c.drawRect(all, p);
-        float hh = h * 0.15f, cw = w / 7f, ch = (h - hh) / rows;
-        p.setColor(0xFFC62828);
-        c.drawRect(0, 0, w, hh, p);
         p.setTextAlign(Paint.Align.CENTER);
-        p.setTypeface(Typeface.DEFAULT_BOLD);
-        p.setTextSize(Math.min(hh * 0.6f, cw * 0.36f));
-        p.setColor(0xFFFFFFFF);
-        for (int i = 0; i < 7; i++) c.drawText(HEAD[i], cw * i + cw / 2, hh * 0.7f, p);
-        float num = Math.min(ch * 0.66f, cw * 0.5f);
-        p.setTextSize(num);
         for (int k = 0; k < rows * 7; k++) {
             int jd = firstJd + k, col = k % 7, row = k / 7;
             DayInfo i = DayInfo.of(jd);
-            boolean other = i.month != month, today = jd == todayJd;
-            float x = cw * col, y = hh + ch * row, cx = x + cw / 2, cy = y + ch / 2;
-            if (today) {
-                Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
-                t.setColor(0xFFE5483B);
-                float r = Math.min(cw, ch) * 0.47f;
-                c.drawRoundRect(new RectF(cx - r * 1.1f, cy - r, cx + r * 1.1f, cy + r), r * 0.5f, r * 0.5f, t);
-            }
-            boolean off = offDays != null && offDays.contains(jd);
-            int color = today ? 0xFFFFFFFF : col == 6 || off ? 0xFFC62828 : col == 5 ? 0xFF1E7F45 : 0xFF1E1A16;
-            p.setColor(color);
-            p.setAlpha(other ? 70 : 255);
-            c.drawText(String.valueOf(i.day), cx, cy + num * 0.36f, p);
-            if (!other && !today) {
-                Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
-                if (i.hoangDao) { d.setColor(0xFF2E9E4F); c.drawCircle(x + cw * 0.86f, y + ch * 0.22f, Math.max(1.5f, num * 0.1f), d); }
-                if (events != null && events.contains(jd)) { d.setColor(0xFFD08A00); c.drawCircle(cx, y + ch * 0.93f, Math.max(1.5f, num * 0.09f), d); }
-            }
+            if (i.month != month) continue; // ngày tháng khác để trống cho gọn
+            boolean today = jd == todayJd;
+            float cx = pad + cw * col + cw / 2, y = gy + ch * row;
+            float block = num + lun * 1.05f, by = y + (ch - block) / 2;
+            if (today) todayBox(c, cx, by + block / 2, Math.min(cw * 0.92f, block * 1.45f), Math.min(ch * 1.02f, block * 1.22f));
+            p.setTypeface(Typeface.DEFAULT_BOLD);
+            p.setTextSize(num);
+            p.setColor(today ? 0xFFFFFFFF : INK);
+            c.drawText(String.valueOf(i.day), cx, by + num * 0.86f, p);
+            boolean first = i.lunar.day == 1;
+            p.setTypeface(first ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            p.setTextSize(lun);
+            p.setColor(today ? 0xFFFFFFFF : first ? CN : LUNAR);
+            c.drawText(first ? i.lunar.day + "/" + i.lunar.month : String.valueOf(i.lunar.day), cx, by + num + lun * 0.9f, p);
         }
-        c.restore();
     }
 
     static String ellipsize(Paint p, String s, float max) {
@@ -247,10 +269,11 @@ final class CalendarDrawer {
     }
 
     int hitCard(float x, float y, float w, float h) {
-        float hh = cardHeaderH(h), cw = w / 7f, ch = (h - hh) / rows;
-        if (y < hh || x < 0 || x >= w) return -1;
-        int col = (int) (x / cw), row = (int) ((y - hh) / ch);
-        if (row < 0 || row >= rows) return -1;
+        float pad = w * 0.03f, iw = w - 2 * pad, cw = iw / 7f;
+        float gy = pad + titleH(h, false) + headH(h, false), ch = (h - pad - gy) / rows;
+        if (y < gy || x < pad || x >= w - pad) return -1;
+        int col = (int) ((x - pad) / cw), row = (int) ((y - gy) / ch);
+        if (row < 0 || row >= rows || col < 0 || col > 6) return -1;
         return firstJd + row * 7 + col;
     }
 
