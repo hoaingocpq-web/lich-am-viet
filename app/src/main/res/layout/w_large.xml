@@ -20,7 +20,7 @@
         </LinearLayout>
         <TextView android:id="@+id/l1" style="@style/WL.Date" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Dương lịch 29/11/2026" />
         <TextView android:id="@+id/l2" style="@style/WL.Date" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Âm lịch 21/10/2026 · Bính Ngọ" />
-        <ImageView android:id="@+id/cal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="6dp" android:layout_weight="1" android:contentDescription="Lịch tháng" android:scaleType="fitCenter" />
+        <ImageView android:id="@+id/cal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="6dp" android:layout_weight="1" android:contentDescription="Lịch tháng" android:scaleType="fitXY" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
             <TextView android:id="@+id/e1" style="@style/WL.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="• 22/12  Thành lập QĐND VN" />

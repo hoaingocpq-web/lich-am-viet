@@ -70,6 +70,9 @@ final class Prefs {
         int bgColor() { return (Math.round(alpha * 2.55f) << 24) | (bg & 0xFFFFFF); }
     }
 
+    /** Nền sáng mờ như thư mục trên màn hình chờ. */
+    static Style frost() { return new Style(85, true, 0xFFF3F3F5); }
+
     static Style defStyle(Context c) {
         SharedPreferences p = sp(c);
         return new Style(p.getInt("defAlpha", 30), p.getBoolean("defDark", false), p.getInt("defBg", 0xFF000000));
@@ -85,7 +88,7 @@ final class Prefs {
     /** Thẻ đồng hồ mặc định nền trắng đặc, chữ tối (giống đồng hồ của máy). */
     static Style widgetStyle(Context c, int id, int kind) {
         SharedPreferences p = sp(c);
-        if (!p.contains("wa_" + id)) return kind == Widgets.CLOCK ? new Style(100, true, 0xFFFFFFFF) : defStyle(c);
+        if (!p.contains("wa_" + id)) return kind == Widgets.CLOCK ? frost() : defStyle(c);
         return new Style(p.getInt("wa_" + id, 0), p.getBoolean("wd_" + id, false), p.getInt("wb_" + id, 0xFF000000));
     }
     static void setWidgetStyle(Context c, int id, Style s) {
@@ -116,4 +119,15 @@ final class Prefs {
         if (p.getInt("defAlpha", 30) == 0) e.putInt("defAlpha", 30);
         e.putInt("ver", 2).apply();
     }
+
+    /** Bản 1.0.4: thẻ đồng hồ, thời tiết dùng nền sáng mờ để không bị chìm vào ảnh nền. */
+    static void migrate3(Context c, int[] clockIds) {
+        SharedPreferences p = sp(c);
+        if (p.getInt("ver", 0) >= 3) return;
+        for (int id : clockIds) setWidgetStyle(c, id, frost());
+        p.edit().putInt("ver", 3).apply();
+    }
+
+    static boolean autoMove(Context c) { return sp(c).getBoolean("autoMove", false); }
+    static void setAutoMove(Context c, boolean b) { sp(c).edit().putBoolean("autoMove", b).apply(); }
 }

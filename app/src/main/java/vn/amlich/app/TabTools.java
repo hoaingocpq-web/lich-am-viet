@@ -597,10 +597,15 @@ final class TabTools {
         });
         parent.addView(sb);
         parent.addView(segRow(ui, "Màu chữ", new String[]{"Trắng", "Tối"}, s.dark ? 1 : 0, i -> { s.dark = i == 1; cb.on(s); }));
-        int[] bgs = {0xFF000000, 0xFFFFFFFF, 0xFFF4E6CC, 0xFF7A1C1C};
+        int[] bgs = {0xFFF3F3F5, 0xFF2A2E35, 0xFF000000, 0xFFFFFFFF, 0xFFF4E6CC, 0xFF7A1C1C};
         int cur = 0;
         for (int i = 0; i < bgs.length; i++) if ((bgs[i] & 0xFFFFFF) == (s.bg & 0xFFFFFF)) cur = i;
-        parent.addView(segRow(ui, "Màu nền", new String[]{"Đen", "Trắng", "Giấy dó", "Đỏ son"}, cur, i -> { s.bg = bgs[i]; cb.on(s); }));
+        parent.addView(segRow(ui, "Màu nền", new String[]{"Sáng mờ", "Tối mờ", "Đen", "Trắng", "Giấy dó", "Đỏ son"}, cur, i -> {
+            s.bg = bgs[i];
+            if (i == 0) { s.dark = true; s.alpha = Math.max(s.alpha, 80); }
+            if (i == 1) { s.dark = false; s.alpha = Math.max(s.alpha, 80); }
+            cb.on(s);
+        }));
     }
 
     interface IntCb { void on(int i); }
@@ -662,6 +667,18 @@ final class TabTools {
             loc.setOnClickListener(v -> a.askLocation());
             wb.addView(loc, TabToday.wrapTop(ui, 6));
         }
+        CheckBox move = check(a, "Tự cập nhật khi di chuyển (đi xa khoảng 2 km)", Prefs.autoMove(a));
+        move.setOnCheckedChangeListener((v, c) -> {
+            Prefs.setAutoMove(a, c);
+            if (c) a.askBackgroundLocation();
+            Weather.registerMove(a);
+        });
+        wb.addView(move);
+        if (Prefs.autoMove(a) && !Weather.hasBackground(a)) {
+            TextView bgHint = ui.tv("Cần quyền Vị trí \"Cho phép mọi lúc\". Chạm để cấp quyền.", 13, Ui.BLUE);
+            bgHint.setOnClickListener(v -> a.askBackgroundLocation());
+            wb.addView(bgHint);
+        }
         EditText city = new EditText(a);
         city.setHint("Hoặc nhập tên nơi (vd: Thủ Đức, Đà Lạt). Để trống = theo vị trí");
         city.setText(Prefs.weatherCity(a));
@@ -680,7 +697,7 @@ final class TabTools {
             else new Thread(() -> { Weather.refresh(a); done.run(); }).start();
         });
         wb.addView(upd, TabToday.wrapTop(ui, 4));
-        wb.addView(ui.tv("Nguồn: Open-Meteo, miễn phí. Thẻ \"Đồng hồ, thời tiết\" tự cập nhật mỗi giờ.", 12, Ui.MUTED));
+        wb.addView(ui.tv("Vị trí lấy từ dịch vụ vị trí Google trên máy (như Google Maps). Thời tiết: Open-Meteo, miễn phí. Thẻ \"Đồng hồ, thời tiết\" tự cập nhật mỗi giờ; bấm ⟳ trên thẻ để cập nhật ngay.", 12, Ui.MUTED));
         body.addView(wb);
 
         LinearLayout sb = ui.box("Slogan");

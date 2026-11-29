@@ -11,7 +11,13 @@
         android:scaleType="fitXY"
         android:src="@drawable/widget_bg" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
-        <TextClock style="@style/WL.Clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="hh:mm" android:format24Hour="HH:mm" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextClock style="@style/WL.Clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="hh:mm" android:format24Hour="HH:mm" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:gravity="end" android:orientation="vertical">
+                <TextView android:id="@+id/l1" style="@style/WL.Date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Dương lịch 29/11/2026" />
+                <TextView android:id="@+id/l2" style="@style/WL.Date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Âm lịch 21/10/2026" />
+            </LinearLayout>
+        </LinearLayout>
         <TextView android:id="@+id/greet" style="@style/WL.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Buổi sáng an lành" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center_vertical" android:orientation="horizontal">
             <TextView android:id="@+id/wd" style="@style/WL.Weekday" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="Chủ Nhật" />
@@ -19,8 +25,6 @@
             <TextView android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
             <TextView android:id="@+id/month" style="@style/WL.SmallBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:maxLines="1" android:text="W48 · T11/2026" />
         </LinearLayout>
-        <TextView android:id="@+id/l1" style="@style/WL.Date" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Dương lịch 29/11/2026" />
-        <TextView android:id="@+id/l2" style="@style/WL.Date" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Âm lịch 21/10/2026 · Bính Ngọ" />
         <TextView android:id="@+id/info" style="@style/WL.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:maxLines="2" android:text="✓ Hoàng đạo · Trực Thành · Tiểu tuyết" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/cd_bg" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="12dp" android:paddingTop="6dp" android:paddingEnd="12dp" android:paddingBottom="6dp">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
@@ -33,7 +37,7 @@
                 <Chronometer android:id="@+id/chrono" style="@style/WL.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" />
             </LinearLayout>
         </LinearLayout>
-        <ImageView android:id="@+id/cal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="6dp" android:layout_weight="1" android:contentDescription="Lịch tháng" android:scaleType="fitCenter" />
+        <ImageView android:id="@+id/cal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="6dp" android:layout_weight="1" android:contentDescription="Lịch tháng" android:scaleType="fitXY" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical">
             <TextView android:id="@+id/evh" style="@style/WL.SmallBold" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="LỊCH HỌP, SỰ KIỆN &amp; NGÀY LỄ" />
             <TextView android:id="@+id/e1" style="@style/WL.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="• 22/12  Thành lập QĐND VN" />

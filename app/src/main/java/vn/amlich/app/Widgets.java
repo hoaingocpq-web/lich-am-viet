@@ -41,7 +41,7 @@ final class Widgets {
     static final int[] W = {4, 4, 2, 2, 4, 4, 4};
     static final int[] PREVIEW_H = {400, 130, 150, 150, 64, 620, 170};
     /** Phần chiều cao (dp) dành cho chữ, phần còn lại là ảnh lịch tháng. */
-    static final int[] RESERVED_H = {150, 0, 0, 0, 0, 320, 0};
+    static final int[] RESERVED_H = {178, 0, 0, 0, 0, 412, 0};
     static final int[] LIGHT = {R.layout.w_large, R.layout.w_day, R.layout.w_tet, R.layout.w_moon, R.layout.w_slogan, R.layout.w_full, R.layout.w_clock};
     static final int[] DARK = {R.layout.w_large_dark, R.layout.w_day_dark, R.layout.w_tet_dark, R.layout.w_moon_dark, R.layout.w_slogan_dark, R.layout.w_full_dark, R.layout.w_clock_dark};
 
@@ -145,13 +145,13 @@ final class Widgets {
                 v.setTextViewText(R.id.month, "W" + i.isoWeek() + " · T" + i.month + "/" + i.year);
                 v.setTextViewText(R.id.wd, DayInfo.WEEKDAY[i.weekday]);
                 v.setTextViewText(R.id.l1, redDate("Dương lịch ", dmy(i), null, st.dark));
-                v.setTextViewText(R.id.l2, redDate("Âm lịch ", lunarDmy(i), " · " + i.canChiYear, st.dark));
+                v.setTextViewText(R.id.l2, redDate("Âm lịch ", lunarDmy(i), kind == FULL ? null : " · " + i.canChiYear, st.dark));
                 v.setImageViewBitmap(R.id.moon, MoonDrawer.bitmap((int) ((kind == FULL ? 40 : 18) * dens), i.moon().angle, kind == FULL));
                 int wDp = opt != null ? opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) : 0;
                 int hDp = opt != null ? opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) : 0;
                 if (wDp <= 0) wDp = 300;
                 if (hDp <= 0) hDp = PREVIEW_H[kind];
-                int calW = Math.max(160, wDp - 24), calH = Math.max(120, Math.min(hDp - RESERVED_H[kind], (int) (calW * 1.1f)));
+                int calW = Math.max(160, wDp - (kind == FULL ? 28 : 24)), calH = Math.max(120, hDp - RESERVED_H[kind]);
                 List<Holidays.Event> all = EventSource.all(c);
                 int from = LunarCalendar.jdFromDate(1, i.month, i.year), to = from + Holidays.daysInMonth(i.month, i.year) - 1;
                 List<DeviceCalendar.Ev> devs = device(c, Math.min(from, t), Math.max(to, t + 30));
@@ -166,7 +166,7 @@ final class Widgets {
                 if (kind == LARGE) {
                     v.setTextViewText(R.id.gio, "GIỜ TỐT\n" + i.gioTotText(3, false) + "\n" + i.tiet);
                 } else {
-                    v.setTextViewText(R.id.info, hd + " · " + i.than + " · Trực " + i.truc + " · " + i.tiet + " · Tuổi " + age + ": " + i.rate(birth).label);
+                    v.setTextViewText(R.id.info, "Năm " + i.canChiYear + " · " + hd + " · " + i.than + " · Trực " + i.truc + " · " + i.tiet + " · Tuổi " + age + ": " + i.rate(birth).label);
                     v.setTextViewText(R.id.gio, "Giờ tốt: " + i.gioTotText(6, true));
                     countdown(c, v, Prefs.countdown(c, id), t);
                 }
@@ -205,6 +205,10 @@ final class Widgets {
                 v.setTextViewText(R.id.lunar, "ÂL " + lunarDmy(i));
                 v.setOnClickPendingIntent(R.id.clockArea, openClock(c));
                 Weather.Data w = Weather.load(c);
+                v.setTextViewText(R.id.refresh, "⟳ " + (w.at > 0 ? new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(new java.util.Date(w.at)) : "Cập nhật"));
+                v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getActivity(c, 98,
+                        new Intent(c, RefreshActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION),
+                        PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
                 if (w.ok) {
                     v.setTextViewText(R.id.place, "📍 " + w.place);
                     v.setTextViewText(R.id.lohi, w.lo + "°/" + w.hi + "°");

@@ -24,7 +24,7 @@ import java.util.Set;
 public class MainActivity extends Activity {
     static final int TAB_TODAY = 0, TAB_CAL = 1, TAB_HOLI = 2, TAB_TOOLS = 3;
     static final String EXTRA_TAB = "tab", EXTRA_TOOL = "tool";
-    static final int REQ_CAL = 11, REQ_NOTI = 12, REQ_LOC = 13, REQ_PHOTO = 21;
+    static final int REQ_CAL = 11, REQ_NOTI = 12, REQ_LOC = 13, REQ_BG_LOC = 14, REQ_PHOTO = 21;
 
     Ui ui;
     private FrameLayout content;
@@ -78,6 +78,8 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
         Prefs.migrate(this);
+        Prefs.migrate3(this, android.appwidget.AppWidgetManager.getInstance(this).getAppWidgetIds(new android.content.ComponentName(this, ClockWidget.class)));
+        Weather.registerMove(this);
         applyIntent(getIntent());
         Scheduler.ensure(this);
         Widgets.updateAll(this);
@@ -174,6 +176,15 @@ public class MainActivity extends Activity {
         requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
     }
 
+    /** Quyền vị trí "Cho phép mọi lúc" để tự cập nhật thời tiết khi di chuyển. */
+    void askBackgroundLocation() {
+        if (!Weather.hasLocationPermission(this)) { askLocation(); return; }
+        if (android.os.Build.VERSION.SDK_INT >= 29 && !Weather.hasBackground(this)) {
+            android.widget.Toast.makeText(this, "Chọn \"Cho phép mọi lúc\" để thời tiết tự đổi khi bạn di chuyển", android.widget.Toast.LENGTH_LONG).show();
+            requestPermissions(new String[]{"android.permission.ACCESS_BACKGROUND_LOCATION"}, REQ_BG_LOC);
+        }
+    }
+
     void pickPhoto() {
         Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
         try { startActivityForResult(i, REQ_PHOTO); } catch (Exception e) {
@@ -202,6 +213,8 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         super.onRequestPermissionsResult(code, p, r);
+        Weather.registerMove(this);
+        if (code == REQ_LOC && Weather.hasLocationPermission(this) && Prefs.autoMove(this)) askBackgroundLocation();
         if (code == REQ_LOC && Weather.hasLocationPermission(this)) {
             Weather.requestFresh(this, () -> runOnUiThread(() -> { Widgets.updateAll(this); show(tab); }));
         }

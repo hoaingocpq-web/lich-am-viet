@@ -11,7 +11,10 @@
         android:scaleType="fitXY"
         android:src="@drawable/widget_bg" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-        <TextView android:id="@+id/greet" style="@style/WL.CTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:paddingStart="14dp" android:paddingTop="9dp" android:paddingEnd="14dp" android:paddingBottom="6dp" android:text="Buổi sáng an lành" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="14dp" android:paddingTop="8dp" android:paddingEnd="10dp" android:paddingBottom="5dp">
+            <TextView android:id="@+id/greet" style="@style/WL.CTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="Buổi sáng an lành" />
+            <TextView android:id="@+id/refresh" style="@style/WL.CSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:background="@drawable/rf_bg" android:contentDescription="Cập nhật vị trí và thời tiết" android:maxLines="1" android:paddingStart="9dp" android:paddingTop="3dp" android:paddingEnd="9dp" android:paddingBottom="3dp" android:textSize="11sp" android:textStyle="bold" android:text="⟳ 17:53" />
+        </LinearLayout>
         <ImageView style="@style/WL.Divider" android:layout_width="match_parent" android:layout_height="1dp" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
             <LinearLayout android:id="@+id/clockArea" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="42" android:gravity="center" android:orientation="vertical" android:paddingStart="6dp" android:paddingEnd="6dp">
