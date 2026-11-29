@@ -26,7 +26,7 @@ import java.util.Set;
 
 final class TabTools {
     static final String[][] TOOLS = {{"moon", "Tuần trăng"}, {"sync", "Google · Outlook"}, {"conv", "Đổi ngày"},
-            {"age", "Tuổi & ngày tốt"}, {"widget", "Tiện ích màn hình"}, {"settings", "Cài đặt"}};
+            {"age", "Tuổi & ngày tốt"}, {"widget", "Màn hình chờ"}, {"settings", "Cài đặt"}};
 
     static void build(MainActivity a, LinearLayout body) {
         Ui ui = a.ui;
@@ -419,11 +419,47 @@ final class TabTools {
         Ui ui = a.ui;
         AppWidgetManager mgr = AppWidgetManager.getInstance(a);
         boolean canPin = mgr.isRequestPinAppWidgetSupported();
-        body.addView(ui.tv(canPin
-                ? "Bấm \"Thêm vào màn hình\" rồi chọn Thêm. Hoặc giữ lâu màn hình chính → Tiện ích (Widget) → Lịch Âm Việt."
-                : "Giữ lâu vào chỗ trống trên màn hình chính → Tiện ích (Widget) → tìm Lịch Âm Việt → kéo tiện ích ra màn hình.", 14, Ui.SUB));
+
+        // ---- Gửi chức năng ra màn hình chờ ----
+        LinearLayout sc = ui.box("Gửi chức năng ra màn hình chờ");
+        sc.addView(ui.tv("Tạo biểu tượng trên màn hình chờ, chạm vào là mở thẳng chức năng đó. Giữ lâu biểu tượng app Lịch Âm Việt cũng có menu nhanh.", 13, Ui.SUB));
+        for (Object[] it : Shortcuts.ITEMS) {
+            LinearLayout r = ui.h();
+            r.setPadding(0, ui.dp(6), 0, ui.dp(6));
+            ImageView ic = new ImageView(a);
+            ic.setImageBitmap(Shortcuts.iconBitmap(a, it));
+            r.addView(ic, new LinearLayout.LayoutParams(ui.dp(40), ui.dp(40)));
+            TextView name = ui.bold((String) it[1], 15, Ui.INK);
+            name.setPadding(ui.dp(12), 0, 0, 0);
+            r.addView(name, Ui.weight(1));
+            android.widget.Button send = ui.button("Gửi ra màn hình", false);
+            send.setOnClickListener(v -> {
+                if (!Shortcuts.pin(a, it)) Toast.makeText(a, "Màn hình chính của máy không cho thêm lối tắt. Hãy giữ lâu biểu tượng app để dùng menu nhanh.", Toast.LENGTH_LONG).show();
+            });
+            r.addView(send);
+            sc.addView(r);
+        }
+        body.addView(sc);
+
+        // ---- Màn hình khóa ----
+        LinearLayout lk = ui.box("Màn hình khóa");
+        CheckBox lock = check(a, "Hiện ngày âm, đếm ngược và giờ tốt trên màn hình khóa", Prefs.lockScreen(a));
+        lock.setOnCheckedChangeListener((v, c) -> {
+            Prefs.setLockScreen(a, c);
+            if (c) a.askNotifications();
+            Notifier.lockScreen(a);
+        });
+        lk.addView(lock);
+        lk.addView(ui.tv("Dùng một thông báo cố định, tự cập nhật lúc nửa đêm. Nếu không thấy, vào Cài đặt điện thoại → Màn hình khóa → Thông báo, chọn hiện nội dung.", 12, Ui.MUTED));
+        body.addView(lk);
+
+        LinearLayout wh = ui.box("Tiện ích (widget)");
+        wh.addView(ui.tv(canPin
+                ? "Bấm \"Thêm vào màn hình\" rồi chọn Thêm. Hoặc giữ lâu màn hình chờ → Tiện ích (Widget) → Lịch Âm Việt."
+                : "Giữ lâu vào chỗ trống trên màn hình chờ → Tiện ích (Widget) → tìm Lịch Âm Việt → kéo tiện ích ra màn hình.", 14, Ui.SUB));
+        body.addView(wh);
         Prefs.Style def = Prefs.defStyle(a);
-        for (int k = 0; k < Widgets.COUNT; k++) {
+        for (int k = 0; k < Widgets.COUNT_KINDS; k++) {
             LinearLayout card = ui.v();
             card.setBackground(Ui.round(0xFFFFFFFF, ui.dp(18)));
             card.setPadding(ui.dp(10), ui.dp(10), ui.dp(10), ui.dp(10));

@@ -13,10 +13,14 @@ public class DailyReceiver extends BroadcastReceiver {
             Widgets.updateAll(c);
         } else if (Scheduler.ACTION_MIDNIGHT.equals(a)) {
             Widgets.updateAll(c);
+            Notifier.lockScreen(c);
             Scheduler.scheduleMidnight(c);
         } else { // khởi động máy, đổi giờ, cập nhật app
+            Prefs.migrate(c);
             Scheduler.ensure(c);
             Widgets.updateAll(c);
+            Notifier.lockScreen(c);
+            Shortcuts.publishDynamic(c);
         }
     }
 }

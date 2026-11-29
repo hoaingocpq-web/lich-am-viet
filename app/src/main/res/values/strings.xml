@@ -3,8 +3,8 @@
     <string name="app_name">Lịch Âm Việt</string>
     <string name="wd_large">Lịch tháng: ngày âm, sự kiện, giờ tốt, slogan</string>
     <string name="wd_day">Hôm nay: ngày dương âm, can chi, đếm ngày tới Tết</string>
-    <string name="wd_tet">Đếm ngược tới Tết âm lịch</string>
-    <string name="wd_le">Mùng 1, rằm sắp tới</string>
+    <string name="wd_tet">Đếm ngược tới ngày bạn chọn</string>
+    <string name="wd_full">Toàn màn hình: đồng hồ, ngày âm, đếm ngược, lịch tháng</string>
     <string name="wd_moon">Tuần trăng hôm nay</string>
     <string name="wd_slogan">Slogan mỗi ngày</string>
 </resources>

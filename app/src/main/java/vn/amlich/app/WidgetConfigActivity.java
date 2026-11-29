@@ -19,6 +19,8 @@ public class WidgetConfigActivity extends Activity {
     private FrameLayout preview;
     private Ui ui;
     private boolean lightWall;
+    private Countdown countdown;
+    private TextView cdLabel;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -44,6 +46,20 @@ public class WidgetConfigActivity extends Activity {
         preview.setOnClickListener(v -> { lightWall = !lightWall; draw(); });
         body.addView(preview, ui.marginTop(10));
 
+        if (kind == Widgets.COUNT || kind == Widgets.FULL) {
+            countdown = Prefs.countdown(this, id);
+            LinearLayout cc = ui.v();
+            cc.setBackground(Ui.round(0xFFFFFFFF, ui.dp(16)));
+            cc.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(14));
+            cc.addView(ui.bold("Đếm ngược đến", 14, Ui.INK));
+            cdLabel = ui.tv("", 14, Ui.SUB);
+            cc.addView(cdLabel);
+            android.widget.Button pick = ui.button("Chọn ngày đếm ngược", true);
+            pick.setOnClickListener(v -> CountdownPicker.show(this, c -> { countdown = c; draw(); }));
+            cc.addView(pick, TabToday.wrapTop(ui, 8));
+            body.addView(cc, ui.marginTop(12));
+        }
+
         LinearLayout card = ui.v();
         card.setBackground(Ui.round(0xFFFFFFFF, ui.dp(16)));
         card.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(14));
@@ -60,6 +76,7 @@ public class WidgetConfigActivity extends Activity {
         cancel.setOnClickListener(v -> finish());
         ok.setOnClickListener(v -> {
             Prefs.setWidgetStyle(this, id, style);
+            if (countdown != null) Prefs.setCountdown(this, id, countdown);
             Prefs.setDefStyle(this, style);
             Widgets.update(this, AppWidgetManager.getInstance(this), id, kind);
             Scheduler.ensure(this);
@@ -79,6 +96,11 @@ public class WidgetConfigActivity extends Activity {
         wall.setCornerRadius(ui.dp(18));
         preview.setBackground(wall);
         preview.removeAllViews();
+        if (countdown != null) {
+            Prefs.setCountdown(this, id, countdown);
+            int t = DayInfo.todayJd();
+            cdLabel.setText(countdown.title(t) + " · " + countdown.sub(t));
+        }
         try {
             Bundle opt = AppWidgetManager.getInstance(this).getAppWidgetOptions(id);
             int wDp = Widgets.W[kind] == 4 ? 300 : 150;

@@ -32,8 +32,8 @@ Mỗi lần có thay đổi đẩy lên nhánh `main`, GitHub Actions tự build
 |---|---|
 | Lịch tháng | 4 × 5 |
 | Hôm nay | 4 × 2 |
-| Đếm ngược Tết | 2 × 2 |
-| Ngày tế lễ | 2 × 2 |
+| Đếm ngược (chọn ngày) | 2 × 2 |
+| Toàn màn hình | 4 × 6 |
 | Tuần trăng | 2 × 2 |
 | Slogan | 4 × 1 |
 

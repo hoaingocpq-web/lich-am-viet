@@ -22,7 +22,7 @@ final class Prefs {
     static List<Holidays.Event> mine(Context c) {
         if (!sp(c).contains("mine")) {
             List<Holidays.Event> l = new java.util.ArrayList<>();
-            Holidays.Event e = new Holidays.Event("Giỗ ông nội (ví dụ, có thể xóa)", 12, 11, true, false, "");
+            Holidays.Event e = new Holidays.Event("Giỗ ông nội (ví dụ)", 12, 11, true, false, "");
             e.kind = Holidays.KIND_MINE;
             l.add(e);
             return l;
@@ -35,6 +35,9 @@ final class Prefs {
     static void setNotify(Context c, boolean b) { sp(c).edit().putBoolean("notify", b).apply(); }
     static int notifyHour(Context c) { return sp(c).getInt("notifyHour", 7); }
     static void setNotifyHour(Context c, int h) { sp(c).edit().putInt("notifyHour", h).apply(); }
+
+    static boolean lockScreen(Context c) { return sp(c).getBoolean("lock", false); }
+    static void setLockScreen(Context c, boolean b) { sp(c).edit().putBoolean("lock", b).apply(); }
 
     static boolean showDevice(Context c) { return sp(c).getBoolean("showDevice", true); }
     static void setShowDevice(Context c, boolean b) { sp(c).edit().putBoolean("showDevice", b).apply(); }
@@ -51,7 +54,7 @@ final class Prefs {
 
     static Style defStyle(Context c) {
         SharedPreferences p = sp(c);
-        return new Style(p.getInt("defAlpha", 0), p.getBoolean("defDark", false), p.getInt("defBg", 0xFF000000));
+        return new Style(p.getInt("defAlpha", 30), p.getBoolean("defDark", false), p.getInt("defBg", 0xFF000000));
     }
     static void setDefStyle(Context c, Style s) {
         sp(c).edit().putInt("defAlpha", s.alpha).putBoolean("defDark", s.dark).putInt("defBg", s.bg).apply();
@@ -66,6 +69,28 @@ final class Prefs {
         sp(c).edit().putInt("wa_" + id, s.alpha).putBoolean("wd_" + id, s.dark).putInt("wb_" + id, s.bg).apply();
     }
     static void removeWidget(Context c, int id) {
-        sp(c).edit().remove("wa_" + id).remove("wd_" + id).remove("wb_" + id).apply();
+        sp(c).edit().remove("wa_" + id).remove("wd_" + id).remove("wb_" + id).remove("cd_" + id).apply();
+    }
+
+    // ---------- Đếm ngược (id = -1: trong app) ----------
+    static Countdown countdown(Context c, int id) {
+        Countdown cd = Countdown.fromJson(sp(c).getString(id < 0 ? "cd_app" : "cd_" + id, null));
+        if (cd == null && id >= 0) cd = Countdown.fromJson(sp(c).getString("cd_app", null));
+        return cd == null ? Countdown.tet() : cd;
+    }
+    static void setCountdown(Context c, int id, Countdown cd) {
+        sp(c).edit().putString(id < 0 ? "cd_app" : "cd_" + id, cd.toJson()).apply();
+    }
+
+    /** Bản 1.0.1 để widget trong suốt hoàn toàn nên khó đọc trên ảnh nền: thêm nền mờ 30%. */
+    static void migrate(Context c) {
+        SharedPreferences p = sp(c);
+        if (p.getInt("ver", 0) >= 2) return;
+        SharedPreferences.Editor e = p.edit();
+        for (String k : p.getAll().keySet()) {
+            if (k.startsWith("wa_") && p.getInt(k, 0) == 0) e.putInt(k, 30);
+        }
+        if (p.getInt("defAlpha", 30) == 0) e.putInt("defAlpha", 30);
+        e.putInt("ver", 2).apply();
     }
 }

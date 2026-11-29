@@ -77,9 +77,12 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Ui.PAPER2);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
+        Prefs.migrate(this);
         applyIntent(getIntent());
         Scheduler.ensure(this);
         Widgets.updateAll(this);
+        Notifier.lockScreen(this);
+        Shortcuts.publishDynamic(this);
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -93,6 +96,10 @@ public class MainActivity extends Activity {
         tab = i.getIntExtra(EXTRA_TAB, tab);
         String t = i.getStringExtra(EXTRA_TOOL);
         if (t != null) tool = t;
+        if (tab == TAB_TODAY && i.hasExtra(EXTRA_TAB)) selJd = -1;
+        String act = i.getStringExtra(Shortcuts.EXTRA_DO);
+        if ("add".equals(act)) handler.postDelayed(() -> TabHolidays.addDialog(this), 300);
+        i.removeExtra(Shortcuts.EXTRA_DO);
     }
 
     @Override protected void onResume() {
@@ -172,20 +179,33 @@ public class MainActivity extends Activity {
         Widgets.updateAll(this);
     }
 
-    // ---------- Thẻ đếm ngược Tết dùng ở nhiều tab ----------
+    // ---------- Thẻ đếm ngược (ngày do người dùng chọn, mặc định Tết) ----------
     View tetCard() {
         final int today = DayInfo.todayJd();
-        final int tet = Holidays.nextTet(today);
+        final Countdown cd = Prefs.countdown(this, -1);
+        final int target = cd.targetJd(today);
         LinearLayout card = ui.v();
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{0xFFB71C1C, 0xFFE0532F});
         g.setCornerRadius(ui.dp(20));
         card.setBackground(g);
         card.setPadding(ui.dp(16), ui.dp(14), ui.dp(16), ui.dp(14));
-        TextView lbl = ui.bold("ĐẾM NGƯỢC ĐẾN", 12, 0xD9FFF6E5);
+        LinearLayout top = ui.h();
+        TextView lbl = ui.bold(target < today ? "ĐÃ QUA" : "ĐẾM NGƯỢC ĐẾN", 12, 0xD9FFF6E5);
         lbl.setLetterSpacing(0.08f);
-        card.addView(lbl);
-        TextView title = ui.tv("Tết " + DayInfo.yearName(DayInfo.of(tet).lunar.year), 22, 0xFFFFF6E5);
+        top.addView(lbl, Ui.weight(1));
+        TextView change = ui.bold("Đổi ngày ✎", 12, 0xFFFFF6E5);
+        change.setBackground(Ui.round(0x33000000, ui.dp(14)));
+        change.setPadding(ui.dp(10), ui.dp(4), ui.dp(10), ui.dp(4));
+        change.setContentDescription("Chọn ngày khác để đếm ngược");
+        change.setOnClickListener(v -> CountdownPicker.show(this, c -> {
+            Prefs.setCountdown(this, -1, c);
+            Notifier.lockScreen(this);
+            show(tab);
+        }));
+        top.addView(change);
+        card.addView(top);
+        TextView title = ui.tv(cd.title(today), 22, 0xFFFFF6E5);
         title.setTypeface(ui.serif);
         card.addView(title);
         LinearLayout row = ui.h();
@@ -205,18 +225,23 @@ public class MainActivity extends Activity {
             row.addView(b, lp);
         }
         card.addView(row, ui.marginTop(8));
-        android.widget.ProgressBar pb = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        pb.setMax(1000);
-        double prog = Holidays.lunarYearProgress(today);
-        pb.setProgress((int) (prog * 1000));
-        pb.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFF7C948));
-        pb.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x66FFFFFF));
-        card.addView(pb, ui.marginTop(8));
-        DayInfo ti = DayInfo.of(tet);
-        card.addView(ui.tv("Mùng 1 Tết: " + DayInfo.WEEKDAY[ti.weekday] + ", " + ti.dateText() + " · năm âm lịch đã qua " + Math.round(prog * 100) + "%", 12, 0xE6FFF6E5));
-        final long tetMs = DeviceCalendar.jdToMillisLocal(tet);
+        if (cd.isTet()) {
+            android.widget.ProgressBar pb = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+            pb.setMax(1000);
+            double prog = Holidays.lunarYearProgress(today);
+            pb.setProgress((int) (prog * 1000));
+            pb.setProgressTintList(android.content.res.ColorStateList.valueOf(0xFFF7C948));
+            pb.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0x66FFFFFF));
+            card.addView(pb, ui.marginTop(8));
+            card.addView(ui.tv(cd.sub(today) + " · năm âm lịch đã qua " + Math.round(prog * 100) + "%", 12, 0xE6FFF6E5));
+        } else {
+            TextView sub = ui.tv(cd.sub(today), 12, 0xE6FFF6E5);
+            sub.setPadding(0, ui.dp(8), 0, 0);
+            card.addView(sub);
+        }
+        final long tMs = DeviceCalendar.jdToMillisLocal(target);
         tickers.add(() -> {
-            long ms = Math.max(0, tetMs - System.currentTimeMillis());
+            long ms = Math.abs(tMs - System.currentTimeMillis());
             long s = ms / 1000;
             long[] v = {s / 86400, s % 86400 / 3600, s % 3600 / 60, s % 60};
             for (int i = 0; i < 4; i++) vals[i].setText(DayInfo.pad((int) v[i]));

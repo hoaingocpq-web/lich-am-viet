@@ -58,24 +58,13 @@
         <receiver
             android:name=".TetWidget"
             android:exported="false"
-            android:label="Đếm ngược Tết">
+            android:label="Đếm ngược">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/wi_tet" />
-        </receiver>
-        <receiver
-            android:name=".LeWidget"
-            android:exported="false"
-            android:label="Ngày tế lễ">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/wi_le" />
         </receiver>
         <receiver
             android:name=".MoonWidget"
@@ -100,6 +89,17 @@
                 android:resource="@xml/wi_slogan" />
         </receiver>
 
+        <receiver
+            android:name=".FullWidget"
+            android:exported="false"
+            android:label="Toàn màn hình">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/wi_full" />
+        </receiver>
         <receiver
             android:name=".DailyReceiver"
             android:exported="true">

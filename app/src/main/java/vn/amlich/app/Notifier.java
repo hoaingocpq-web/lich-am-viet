@@ -46,6 +46,38 @@ final class Notifier {
         try { nm.notify(1, n); } catch (SecurityException ignored) {}
     }
 
+    static final String CH_LOCK = "manhinhkhoa";
+
+    /** Thông báo cố định hiện ngày âm và đếm ngược trên màn hình khóa. */
+    static void lockScreen(Context c) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        if (!Prefs.lockScreen(c)) { nm.cancel(2); return; }
+        NotificationChannel ch = new NotificationChannel(CH_LOCK, "Lịch trên màn hình khóa", NotificationManager.IMPORTANCE_LOW);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        ch.setShowBadge(false);
+        nm.createNotificationChannel(ch);
+        int t = DayInfo.todayJd();
+        DayInfo i = DayInfo.of(t);
+        Countdown cd = Prefs.countdown(c, -1);
+        int target = cd.targetJd(t);
+        String count = target > t ? cd.title(t) + " còn " + (target - t) + " ngày" : target == t ? "Hôm nay: " + cd.title(t) : cd.title(t);
+        Intent open = new Intent(c, MainActivity.class);
+        PendingIntent pi = PendingIntent.getActivity(c, 8, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification n = new Notification.Builder(c, CH_LOCK)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(DayInfo.WEEKDAY[i.weekday] + " " + i.day + "/" + i.month + " · Âm " + i.lunar.day + "/" + i.lunar.month + " " + i.canChiYear)
+                .setContentText(count + " · Giờ tốt: " + i.gioTotText(3, false))
+                .setStyle(new Notification.BigTextStyle().bigText(count + "\nNgày " + i.canChiDay + " · " + (i.hoangDao ? "Hoàng đạo" : "Hắc đạo")
+                        + " · Giờ tốt: " + i.gioTotText(3, false) + "\n“ " + Slogans.forDay(t, Prefs.slogan(c))))
+                .setOngoing(true)
+                .setShowWhen(false)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(pi)
+                .build();
+        try { nm.notify(2, n); } catch (SecurityException ignored) {}
+    }
+
     private static String label(Holidays.Event e, DayInfo i) {
         if (e.kind == Holidays.KIND_CUNG) return e.name + " tháng " + i.lunar.month + " âm lịch";
         return e.name + (e.lunar ? " (âm " + i.lunar.day + "/" + i.lunar.month + ")" : "");
