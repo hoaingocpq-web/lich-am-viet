@@ -125,7 +125,8 @@ final class Widgets {
 
     static RemoteViews build(Context c, int id, int kind, Prefs.Style st, Bundle opt) {
         RemoteViews v = new RemoteViews(c.getPackageName(), st.dark ? DARK[kind] : LIGHT[kind]);
-        v.setInt(R.id.bg, "setColorFilter", 0xFF000000 | st.bg);
+        if (st.isGlass()) v.setImageViewResource(R.id.bg, R.drawable.widget_bg_glass);
+        else v.setInt(R.id.bg, "setColorFilter", 0xFF000000 | st.bg);
         v.setInt(R.id.bg, "setImageAlpha", Math.round(st.alpha * 2.55f));
         v.setOnClickPendingIntent(R.id.root, open(c, kind));
 
@@ -144,8 +145,8 @@ final class Widgets {
                 v.setTextViewText(R.id.greet, greet(c));
                 v.setTextViewText(R.id.month, "W" + i.isoWeek() + " · T" + i.month + "/" + i.year);
                 v.setTextViewText(R.id.wd, DayInfo.WEEKDAY[i.weekday]);
-                v.setTextViewText(R.id.l1, redDate("Dương lịch ", dmy(i), null, st.dark));
-                v.setTextViewText(R.id.l2, redDate("Âm lịch ", lunarDmy(i), kind == FULL ? null : " · " + i.canChiYear, st.dark));
+                v.setTextViewText(R.id.l1, redDate(kind == FULL ? "Dương lịch\n" : "Dương lịch ", dmy(i), null, st.dark));
+                v.setTextViewText(R.id.l2, redDate(kind == FULL ? "Âm lịch\n" : "Âm lịch ", lunarDmy(i), kind == FULL ? null : " · " + i.canChiYear, st.dark));
                 v.setImageViewBitmap(R.id.moon, MoonDrawer.bitmap((int) ((kind == FULL ? 40 : 18) * dens), i.moon().angle, kind == FULL));
                 int wDp = opt != null ? opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) : 0;
                 int hDp = opt != null ? opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) : 0;
@@ -201,9 +202,27 @@ final class Widgets {
                 v.setTextViewText(R.id.greet, greet(c));
                 v.setTextViewText(R.id.date, dmy(i));
                 v.setTextViewText(R.id.wd, DayInfo.WEEKDAY[i.weekday].toUpperCase());
-                v.setImageViewBitmap(R.id.moon, MoonDrawer.bitmap((int) (18 * dens), i.moon().angle, true));
+                v.setImageViewBitmap(R.id.moon, MoonDrawer.bitmap((int) (20 * dens), i.moon().angle, true));
                 v.setTextViewText(R.id.lunar, "ÂL " + lunarDmy(i));
                 v.setOnClickPendingIntent(R.id.clockArea, openClock(c));
+                boolean calMode = Prefs.clockMode(c, id) == 0;
+                v.setViewVisibility(R.id.mcal, calMode ? View.VISIBLE : View.GONE);
+                v.setViewVisibility(R.id.wbox, calMode ? View.GONE : View.VISIBLE);
+                v.setViewVisibility(R.id.refresh, calMode ? View.GONE : View.VISIBLE);
+                if (calMode) {
+                    int wDp = opt != null ? opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) : 0;
+                    int hDp = opt != null ? opt.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) : 0;
+                    if (wDp <= 0) wDp = 320;
+                    if (hDp <= 0) hDp = PREVIEW_H[CLOCK];
+                    int mw = Math.max(120, (int) (wDp * 0.58f) - 19), mh = Math.max(90, hDp - 52);
+                    Bitmap mb = Bitmap.createBitmap((int) (mw * dens), (int) (mh * dens), Bitmap.Config.ARGB_8888);
+                    int from = LunarCalendar.jdFromDate(1, i.month, i.year), to = from + Holidays.daysInMonth(i.month, i.year) - 1;
+                    Set<Integer> off = new HashSet<>();
+                    Map<Integer, String> names = CalendarDrawer.names(from, to, EventSource.all(c), off);
+                    new CalendarDrawer(i.year, i.month).drawMini(new Canvas(mb), mb.getWidth(), mb.getHeight(), t, names.keySet(), off);
+                    v.setImageViewBitmap(R.id.mcal, mb);
+                    break;
+                }
                 Weather.Data w = Weather.load(c);
                 v.setTextViewText(R.id.refresh, "⟳ " + (w.at > 0 ? new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(new java.util.Date(w.at)) : "Cập nhật"));
                 v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getActivity(c, 98,

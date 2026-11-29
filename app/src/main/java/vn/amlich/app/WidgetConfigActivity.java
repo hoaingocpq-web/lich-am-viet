@@ -60,6 +60,19 @@ public class WidgetConfigActivity extends Activity {
             body.addView(cc, ui.marginTop(12));
         }
 
+        if (kind == Widgets.CLOCK) {
+            LinearLayout mc = ui.v();
+            mc.setBackground(Ui.round(0xFFFFFFFF, ui.dp(16)));
+            mc.setPadding(ui.dp(14), ui.dp(4), ui.dp(14), ui.dp(12));
+            mc.addView(TabTools.segRow(ui, "Bên phải hiển thị", new String[]{"Lịch tháng", "Thời tiết"}, Prefs.clockMode(this, id), k -> {
+                Prefs.setClockMode(this, id, k);
+                if (k == 1 && !Weather.hasLocationPermission(this) && Prefs.weatherCity(this).isEmpty())
+                    android.widget.Toast.makeText(this, "Mở app → Tiện ích → Cài đặt để bật Vị trí cho thời tiết", android.widget.Toast.LENGTH_LONG).show();
+                draw();
+            }));
+            body.addView(mc, ui.marginTop(12));
+        }
+
         LinearLayout card = ui.v();
         card.setBackground(Ui.round(0xFFFFFFFF, ui.dp(16)));
         card.setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(14));

@@ -14,8 +14,8 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
             <TextClock style="@style/WL.Clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="hh:mm" android:format24Hour="HH:mm" />
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:gravity="end" android:orientation="vertical">
-                <TextView android:id="@+id/l1" style="@style/WL.Date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Dương lịch 29/11/2026" />
-                <TextView android:id="@+id/l2" style="@style/WL.Date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="Âm lịch 21/10/2026" />
+                <TextView android:id="@+id/l1" style="@style/WL.Date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="end" android:maxLines="2" android:text="Dương lịch 29/11/2026" />
+                <TextView android:id="@+id/l2" style="@style/WL.Date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="end" android:maxLines="2" android:text="Âm lịch 21/10/2026" />
             </LinearLayout>
         </LinearLayout>
         <TextView android:id="@+id/greet" style="@style/WL.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Buổi sáng an lành" />

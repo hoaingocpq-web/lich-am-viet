@@ -194,6 +194,52 @@ final class CalendarDrawer {
         c.restore();
     }
 
+    /** Lịch tháng thu nhỏ cho thẻ 4x2: số to, không ghi ngày âm, hôm nay tô đỏ, chấm xanh hoàng đạo. */
+    void drawMini(Canvas c, float w, float h, int todayJd, Set<Integer> events, Set<Integer> offDays) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float rad = Math.min(w, h) * 0.07f;
+        RectF all = new RectF(0, 0, w, h);
+        android.graphics.Path clip = new android.graphics.Path();
+        clip.addRoundRect(all, rad, rad, android.graphics.Path.Direction.CW);
+        c.save();
+        c.clipPath(clip);
+        p.setColor(0xF2FFFFFF);
+        c.drawRect(all, p);
+        float hh = h * 0.15f, cw = w / 7f, ch = (h - hh) / rows;
+        p.setColor(0xFFC62828);
+        c.drawRect(0, 0, w, hh, p);
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setTypeface(Typeface.DEFAULT_BOLD);
+        p.setTextSize(Math.min(hh * 0.6f, cw * 0.36f));
+        p.setColor(0xFFFFFFFF);
+        for (int i = 0; i < 7; i++) c.drawText(HEAD[i], cw * i + cw / 2, hh * 0.7f, p);
+        float num = Math.min(ch * 0.66f, cw * 0.5f);
+        p.setTextSize(num);
+        for (int k = 0; k < rows * 7; k++) {
+            int jd = firstJd + k, col = k % 7, row = k / 7;
+            DayInfo i = DayInfo.of(jd);
+            boolean other = i.month != month, today = jd == todayJd;
+            float x = cw * col, y = hh + ch * row, cx = x + cw / 2, cy = y + ch / 2;
+            if (today) {
+                Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
+                t.setColor(0xFFE5483B);
+                float r = Math.min(cw, ch) * 0.47f;
+                c.drawRoundRect(new RectF(cx - r * 1.1f, cy - r, cx + r * 1.1f, cy + r), r * 0.5f, r * 0.5f, t);
+            }
+            boolean off = offDays != null && offDays.contains(jd);
+            int color = today ? 0xFFFFFFFF : col == 6 || off ? 0xFFC62828 : col == 5 ? 0xFF1E7F45 : 0xFF1E1A16;
+            p.setColor(color);
+            p.setAlpha(other ? 70 : 255);
+            c.drawText(String.valueOf(i.day), cx, cy + num * 0.36f, p);
+            if (!other && !today) {
+                Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
+                if (i.hoangDao) { d.setColor(0xFF2E9E4F); c.drawCircle(x + cw * 0.86f, y + ch * 0.22f, Math.max(1.5f, num * 0.1f), d); }
+                if (events != null && events.contains(jd)) { d.setColor(0xFFD08A00); c.drawCircle(cx, y + ch * 0.93f, Math.max(1.5f, num * 0.09f), d); }
+            }
+        }
+        c.restore();
+    }
+
     static String ellipsize(Paint p, String s, float max) {
         if (p.measureText(s) <= max) return s;
         while (s.length() > 1 && p.measureText(s + "…") > max) s = s.substring(0, s.length() - 1);

@@ -534,7 +534,7 @@ final class TabTools {
                 int wDp = Widgets.W[k] == 4 ? 300 : 150;
                 opt.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, wDp);
                 opt.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, Widgets.PREVIEW_H[k]);
-                RemoteViews rv = Widgets.build(a, -1, k, k == Widgets.CLOCK ? new Prefs.Style(100, true, 0xFFFFFFFF) : def, opt);
+                RemoteViews rv = Widgets.build(a, -1, k, k == Widgets.CLOCK ? Prefs.frost() : def, opt);
                 View v = rv.apply(a, prev);
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ui.dp(wDp), ui.dp(Widgets.PREVIEW_H[k]));
                 lp.gravity = Gravity.CENTER_HORIZONTAL;
@@ -597,13 +597,14 @@ final class TabTools {
         });
         parent.addView(sb);
         parent.addView(segRow(ui, "Màu chữ", new String[]{"Trắng", "Tối"}, s.dark ? 1 : 0, i -> { s.dark = i == 1; cb.on(s); }));
-        int[] bgs = {0xFFF3F3F5, 0xFF2A2E35, 0xFF000000, 0xFFFFFFFF, 0xFFF4E6CC, 0xFF7A1C1C};
+        int[] bgs = {Prefs.GLASS, 0xFFF3F3F5, 0xFF2A2E35, 0xFF000000, 0xFFFFFFFF, 0xFFF4E6CC, 0xFF7A1C1C};
         int cur = 0;
         for (int i = 0; i < bgs.length; i++) if ((bgs[i] & 0xFFFFFF) == (s.bg & 0xFFFFFF)) cur = i;
-        parent.addView(segRow(ui, "Màu nền", new String[]{"Sáng mờ", "Tối mờ", "Đen", "Trắng", "Giấy dó", "Đỏ son"}, cur, i -> {
+        parent.addView(segRow(ui, "Màu nền", new String[]{"Kính 3D", "Sáng mờ", "Tối mờ", "Đen", "Trắng", "Giấy dó", "Đỏ son"}, cur, i -> {
             s.bg = bgs[i];
-            if (i == 0) { s.dark = true; s.alpha = Math.max(s.alpha, 80); }
-            if (i == 1) { s.dark = false; s.alpha = Math.max(s.alpha, 80); }
+            if (i == 0) { s.dark = true; s.alpha = 100; }
+            if (i == 1) { s.dark = true; s.alpha = Math.max(s.alpha, 80); }
+            if (i == 2) { s.dark = false; s.alpha = Math.max(s.alpha, 80); }
             cb.on(s);
         }));
     }

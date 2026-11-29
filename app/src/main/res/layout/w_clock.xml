@@ -13,39 +13,42 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="14dp" android:paddingTop="8dp" android:paddingEnd="10dp" android:paddingBottom="5dp">
             <TextView android:id="@+id/greet" style="@style/WL.CTitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="Buổi sáng an lành" />
-            <TextView android:id="@+id/refresh" style="@style/WL.CSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:background="@drawable/rf_bg" android:contentDescription="Cập nhật vị trí và thời tiết" android:maxLines="1" android:paddingStart="9dp" android:paddingTop="3dp" android:paddingEnd="9dp" android:paddingBottom="3dp" android:textSize="11sp" android:textStyle="bold" android:text="⟳ 17:53" />
+            <TextView android:id="@+id/refresh" style="@style/WL.CSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:background="@drawable/rf_bg" android:contentDescription="Cập nhật vị trí và thời tiết" android:maxLines="1" android:paddingStart="9dp" android:paddingTop="3dp" android:paddingEnd="9dp" android:paddingBottom="3dp" android:textSize="12sp" android:textStyle="bold" android:text="⟳ 17:53" />
         </LinearLayout>
         <ImageView style="@style/WL.Divider" android:layout_width="match_parent" android:layout_height="1dp" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
-            <LinearLayout android:id="@+id/clockArea" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="42" android:gravity="center" android:orientation="vertical" android:paddingStart="6dp" android:paddingEnd="6dp">
+            <LinearLayout android:id="@+id/clockArea" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="42" android:gravity="center" android:orientation="vertical" android:paddingStart="6dp" android:paddingEnd="4dp">
                 <TextView android:id="@+id/date" style="@style/WL.CDate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="29/11/2026" />
                 <TextView android:id="@+id/wd" style="@style/WL.CWd" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="CHỦ NHẬT" />
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
                     <TextClock style="@style/WL.CClock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="hh" android:format24Hour="HH" />
-                    <TextView style="@style/WL.CClock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="30sp" android:text=":" />
+                    <TextView style="@style/WL.CClock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="36sp" android:text=":" />
                     <TextClock style="@style/WL.CClockM" android:layout_width="wrap_content" android:layout_height="wrap_content" android:format12Hour="mm" android:format24Hour="mm" />
                 </LinearLayout>
                 <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                    <ImageView android:id="@+id/moon" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginEnd="4dp" android:importantForAccessibility="no" />
+                    <ImageView android:id="@+id/moon" android:layout_width="20dp" android:layout_height="20dp" android:layout_marginEnd="4dp" android:importantForAccessibility="no" />
                     <TextView android:id="@+id/lunar" style="@style/WL.CLunar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="ÂL 21/10/2026" />
                 </LinearLayout>
             </LinearLayout>
             <ImageView style="@style/WL.Divider" android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:importantForAccessibility="no" />
-            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="58" android:orientation="vertical" android:paddingStart="10dp" android:paddingTop="6dp" android:paddingEnd="12dp" android:paddingBottom="8dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                    <TextView android:id="@+id/place" style="@style/WL.CPlace" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="📍 Quận 9" />
-                    <TextView android:id="@+id/lohi" style="@style/WL.CSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="25°/30°" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="58">
+                <ImageView android:id="@+id/mcal" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="Lịch tháng" android:paddingStart="8dp" android:paddingTop="7dp" android:paddingEnd="10dp" android:paddingBottom="9dp" android:scaleType="fitXY" />
+                <LinearLayout android:id="@+id/wbox" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingStart="10dp" android:paddingTop="6dp" android:paddingEnd="12dp" android:paddingBottom="8dp" android:visibility="gone">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                        <TextView android:id="@+id/place" style="@style/WL.CPlace" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="📍 TP.HCM" />
+                        <TextView android:id="@+id/lohi" style="@style/WL.CSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" android:text="25°/31°" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                        <TextView android:id="@+id/wicon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="28sp" android:text="☁️" />
+                        <TextView android:id="@+id/temp" style="@style/WL.CTemp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="27°" />
+                        <TextView android:id="@+id/wdesc" style="@style/WL.CSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:maxLines="1" android:text="Âm u" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/fc" style="@style/WL.CSub" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="T2 ☁️ 25°/32°   T3 ⛅ 25°/32°" />
+                    <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+                    <ImageView style="@style/WL.Divider" android:layout_width="match_parent" android:layout_height="1dp" android:importantForAccessibility="no" />
+                    <TextView android:id="@+id/tetline" style="@style/WL.CSub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:maxLines="1" android:ellipsize="end" android:text="Bính Ngọ · Tết còn 69 ngày" />
                 </LinearLayout>
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                    <TextView android:id="@+id/wicon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="24sp" android:text="☁️" />
-                    <TextView android:id="@+id/temp" style="@style/WL.CTemp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="27°" />
-                    <TextView android:id="@+id/wdesc" style="@style/WL.CSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:maxLines="1" android:text="Âm u" />
-                </LinearLayout>
-                <TextView android:id="@+id/fc" style="@style/WL.CSub" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:textSize="11sp" android:text="T2 ☁️ 25°/32°   T3 ⛅ 25°/32°" />
-                <TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-                <ImageView style="@style/WL.Divider" android:layout_width="match_parent" android:layout_height="1dp" android:importantForAccessibility="no" />
-                <TextView android:id="@+id/tetline" style="@style/WL.CSub" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:layout_marginTop="3dp" android:textSize="12sp" android:text="Bính Ngọ · Tết còn 69 ngày" />
-            </LinearLayout>
+            </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

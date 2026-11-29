@@ -68,10 +68,18 @@ final class Prefs {
         int alpha; boolean dark; int bg;
         Style(int alpha, boolean dark, int bg) { this.alpha = alpha; this.dark = dark; this.bg = bg; }
         int bgColor() { return (Math.round(alpha * 2.55f) << 24) | (bg & 0xFFFFFF); }
+        boolean isGlass() { return (bg & 0xFFFFFF) == (GLASS & 0xFFFFFF); }
     }
 
-    /** Nền sáng mờ như thư mục trên màn hình chờ. */
-    static Style frost() { return new Style(85, true, 0xFFF3F3F5); }
+    /** Mã màu đặc biệt cho nền kính 3D (ảnh nền riêng, không tô màu). */
+    static final int GLASS = 0xFFFEFEFD;
+
+    /** Nền kính 3D như thư mục trên màn hình chờ. */
+    static Style frost() { return new Style(100, true, GLASS); }
+
+    /** Thẻ 4x2: 0 = bên phải là lịch tháng, 1 = thời tiết. */
+    static int clockMode(Context c, int id) { return sp(c).getInt("cm_" + id, 0); }
+    static void setClockMode(Context c, int id, int m) { sp(c).edit().putInt("cm_" + id, m).apply(); }
 
     static Style defStyle(Context c) {
         SharedPreferences p = sp(c);
@@ -123,9 +131,9 @@ final class Prefs {
     /** Bản 1.0.4: thẻ đồng hồ, thời tiết dùng nền sáng mờ để không bị chìm vào ảnh nền. */
     static void migrate3(Context c, int[] clockIds) {
         SharedPreferences p = sp(c);
-        if (p.getInt("ver", 0) >= 3) return;
-        for (int id : clockIds) setWidgetStyle(c, id, frost());
-        p.edit().putInt("ver", 3).apply();
+        if (p.getInt("ver", 0) >= 4) return;
+        for (int id : clockIds) setWidgetStyle(c, id, frost()); // 1.0.5: chuyển sang nền kính 3D
+        p.edit().putInt("ver", 4).apply();
     }
 
     static boolean autoMove(Context c) { return sp(c).getBoolean("autoMove", false); }
