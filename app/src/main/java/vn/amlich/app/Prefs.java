@@ -16,6 +16,17 @@ final class Prefs {
     static int birth(Context c) { return sp(c).getInt("birth", 1982); }
     static void setBirth(Context c, int y) { sp(c).edit().putInt("birth", y).apply(); }
 
+    static String name(Context c) { return sp(c).getString("name", ""); }
+    static void setName(Context c, String s) { sp(c).edit().putString("name", s).apply(); }
+
+    /** 0 = ngày lễ có sẵn trong app, 1 = Google Lịch "Ngày lễ ở Việt Nam". */
+    static int holidaySource(Context c) { return sp(c).getInt("holSrc", 0); }
+    static void setHolidaySource(Context c, int v) { sp(c).edit().putInt("holSrc", v).apply(); }
+
+    /** Tên nơi xem thời tiết; rỗng = theo vị trí điện thoại. */
+    static String weatherCity(Context c) { return sp(c).getString("wCity", ""); }
+    static void setWeatherCity(Context c, String s) { sp(c).edit().putString("wCity", s).apply(); }
+
     static String slogan(Context c) { return sp(c).getString("slogan", ""); }
     static void setSlogan(Context c, String s) { sp(c).edit().putString("slogan", s).apply(); }
 
@@ -68,8 +79,13 @@ final class Prefs {
     }
 
     static Style widgetStyle(Context c, int id) {
+        return widgetStyle(c, id, -1);
+    }
+
+    /** Thẻ đồng hồ mặc định nền trắng đặc, chữ tối (giống đồng hồ của máy). */
+    static Style widgetStyle(Context c, int id, int kind) {
         SharedPreferences p = sp(c);
-        if (!p.contains("wa_" + id)) return defStyle(c);
+        if (!p.contains("wa_" + id)) return kind == Widgets.CLOCK ? new Style(100, true, 0xFFFFFFFF) : defStyle(c);
         return new Style(p.getInt("wa_" + id, 0), p.getBoolean("wd_" + id, false), p.getInt("wb_" + id, 0xFF000000));
     }
     static void setWidgetStyle(Context c, int id, Style s) {

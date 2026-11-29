@@ -9,7 +9,7 @@ import java.util.Calendar;
 
 /** Hẹn giờ: cập nhật widget lúc nửa đêm và nhắc nhở hằng ngày. */
 final class Scheduler {
-    static final String ACTION_MIDNIGHT = "vn.amlich.app.MIDNIGHT", ACTION_NOTIFY = "vn.amlich.app.NOTIFY";
+    static final String ACTION_MIDNIGHT = "vn.amlich.app.MIDNIGHT", ACTION_NOTIFY = "vn.amlich.app.NOTIFY", ACTION_HOURLY = "vn.amlich.app.HOURLY";
 
     static PendingIntent pi(Context c, String action) {
         Intent i = new Intent(c, DailyReceiver.class).setAction(action);
@@ -19,6 +19,29 @@ final class Scheduler {
     static void ensure(Context c) {
         scheduleMidnight(c);
         scheduleNotify(c);
+        scheduleHourly(c);
+    }
+
+    /** Mỗi giờ: cập nhật thời tiết, thẻ đồng hồ và hình nền màn hình khóa (chỉ khi đang dùng). */
+    static void scheduleHourly(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        PendingIntent p = pi(c, ACTION_HOURLY);
+        if (!Prefs.lockWall(c) && !Widgets.hasKind(c, Widgets.CLOCK)) { am.cancel(p); return; }
+        am.setWindow(AlarmManager.RTC, System.currentTimeMillis() + 60 * 60_000L, 10 * 60_000L, p);
+    }
+
+    /** Làm việc nặng (mạng, vẽ hình nền) trên luồng phụ rồi cập nhật widget. */
+    static void refreshAsync(Context c, boolean forceLock, Runnable done) {
+        final Context app = c.getApplicationContext();
+        new Thread(() -> {
+            if (Prefs.lockWall(app) || Widgets.hasKind(app, Widgets.CLOCK)) {
+                if (Weather.stale(app, 30 * 60_000L)) Weather.refresh(app);
+            }
+            Widgets.updateAll(app);
+            if (Prefs.lockWall(app)) LockWallpaper.apply(app, forceLock);
+            if (done != null) done.run();
+        }).start();
     }
 
     static void scheduleMidnight(Context c) {

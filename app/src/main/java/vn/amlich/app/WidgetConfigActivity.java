@@ -29,7 +29,7 @@ public class WidgetConfigActivity extends Activity {
         if (ex != null) id = ex.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
         if (id == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return; }
         kind = Widgets.kindOf(this, id);
-        style = Prefs.widgetStyle(this, id);
+        style = Prefs.widgetStyle(this, id, kind);
         ui = new Ui(this);
 
         ScrollView sv = new ScrollView(this);

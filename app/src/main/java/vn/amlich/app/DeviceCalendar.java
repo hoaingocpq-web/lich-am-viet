@@ -21,13 +21,29 @@ final class DeviceCalendar {
     static final String TAG = "[Lịch Âm Việt]";
 
     static final class Cal {
-        long id; String name, account, type; int color; boolean writable;
-        String source() { return sourceOf(type, name); }
+        long id; String name, account, type, owner; int color; boolean writable;
+        String source() { return isHoliday() ? "Google · Ngày lễ" : sourceOf(type, name); }
+        boolean isHoliday() {
+            String o = owner == null ? "" : owner.toLowerCase(), n = name == null ? "" : name.toLowerCase();
+            return o.contains("#holiday@group.v.calendar.google.com") || n.contains("ngày lễ") || n.contains("holiday");
+        }
     }
 
     static final class Ev {
-        String title, source; int jd, color;
+        String title, source, location, joinUrl; int jd, color; long begin, end; boolean allDay, teams;
+        String timeText() {
+            if (allDay) return "Cả ngày";
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US);
+            return f.format(new java.util.Date(begin));
+        }
+        String endText() {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.US);
+            return allDay ? "" : f.format(new java.util.Date(end));
+        }
     }
+
+    static final java.util.regex.Pattern JOIN = java.util.regex.Pattern.compile(
+            "https://(teams\\.microsoft\\.com|teams\\.live\\.com)/[^\\s<>\"']+");
 
     static boolean canRead(Context c) {
         return c.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED;
@@ -51,13 +67,15 @@ final class DeviceCalendar {
         if (!canRead(c)) return out;
         String[] proj = {CalendarContract.Calendars._ID, CalendarContract.Calendars.CALENDAR_DISPLAY_NAME,
                 CalendarContract.Calendars.ACCOUNT_NAME, CalendarContract.Calendars.ACCOUNT_TYPE,
-                CalendarContract.Calendars.CALENDAR_COLOR, CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL};
+                CalendarContract.Calendars.CALENDAR_COLOR, CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL,
+                CalendarContract.Calendars.OWNER_ACCOUNT};
         try (Cursor cur = c.getContentResolver().query(CalendarContract.Calendars.CONTENT_URI, proj, null, null, null)) {
             while (cur != null && cur.moveToNext()) {
                 Cal k = new Cal();
                 k.id = cur.getLong(0); k.name = cur.getString(1); k.account = cur.getString(2); k.type = cur.getString(3);
                 k.color = cur.getInt(4);
                 k.writable = cur.getInt(5) >= CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR;
+                k.owner = cur.getString(6);
                 out.add(k);
             }
         } catch (Exception ignored) {}
@@ -84,33 +102,58 @@ final class DeviceCalendar {
         return LunarCalendar.jdFromDate(cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR));
     }
 
-    /** Sự kiện (kể cả lặp lại) trong khoảng [fromJd, toJd]. calIds rỗng = tất cả lịch. */
+    /** Sự kiện, cuộc họp (không gồm lịch ngày lễ) trong khoảng [fromJd, toJd]. calIds rỗng = tất cả lịch. */
     static List<Ev> events(Context c, int fromJd, int toJd, Set<String> calIds) {
+        return query(c, fromJd, toJd, calIds, false);
+    }
+
+    /** Sự kiện của các lịch ngày lễ (vd. Google "Ngày lễ ở Việt Nam"). */
+    static List<Ev> holidayEvents(Context c, int fromJd, int toJd) {
+        return query(c, fromJd, toJd, null, true);
+    }
+
+    static boolean hasHolidayCalendar(Context c) {
+        for (Cal k : calendars(c)) if (k.isHoliday()) return true;
+        return false;
+    }
+
+    private static List<Ev> query(Context c, int fromJd, int toJd, Set<String> calIds, boolean holidays) {
         List<Ev> out = new ArrayList<>();
         if (!canRead(c)) return out;
+        List<Cal> cals = calendars(c);
+        java.util.Map<Long, Cal> byId = new java.util.HashMap<>();
+        for (Cal k : cals) byId.put(k.id, k);
         Uri.Builder b = CalendarContract.Instances.CONTENT_URI.buildUpon();
         ContentUris.appendId(b, jdToMillisLocal(fromJd) - 86400000L);
         ContentUris.appendId(b, jdToMillisLocal(toJd + 1) + 86400000L);
         String[] proj = {CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN, CalendarContract.Instances.ALL_DAY,
                 CalendarContract.Instances.CALENDAR_ID, CalendarContract.Instances.DISPLAY_COLOR,
-                CalendarContract.Instances.CALENDAR_DISPLAY_NAME, CalendarContract.Instances.DESCRIPTION};
+                CalendarContract.Instances.CALENDAR_DISPLAY_NAME, CalendarContract.Instances.DESCRIPTION,
+                CalendarContract.Instances.END, CalendarContract.Instances.EVENT_LOCATION};
         try (Cursor cur = c.getContentResolver().query(b.build(), proj, null, null, CalendarContract.Instances.BEGIN + " ASC")) {
-            List<Cal> cals = calendars(c);
             while (cur != null && cur.moveToNext()) {
-                String calId = String.valueOf(cur.getLong(3));
-                if (calIds != null && !calIds.isEmpty() && !calIds.contains(calId)) continue;
+                long cid = cur.getLong(3);
+                Cal k = byId.get(cid);
+                boolean hol = k != null && k.isHoliday();
+                if (hol != holidays) continue;
+                if (!holidays && calIds != null && !calIds.isEmpty() && !calIds.contains(String.valueOf(cid))) continue;
                 String desc = cur.getString(6);
                 if (desc != null && desc.contains(TAG)) continue; // sự kiện do app tự thêm
                 Ev e = new Ev();
                 e.title = cur.getString(0);
                 if (e.title == null || e.title.isEmpty()) e.title = "(Không tên)";
-                boolean allDay = cur.getInt(2) == 1;
-                e.jd = millisToJd(cur.getLong(1), allDay ? TimeZone.getTimeZone("UTC") : TimeZone.getDefault());
+                e.allDay = cur.getInt(2) == 1;
+                e.begin = cur.getLong(1);
+                e.end = cur.getLong(7);
+                e.jd = millisToJd(e.begin, e.allDay ? TimeZone.getTimeZone("UTC") : TimeZone.getDefault());
                 if (e.jd < fromJd || e.jd > toJd) continue;
                 e.color = cur.getInt(4);
-                String type = null;
-                for (Cal k : cals) if (String.valueOf(k.id).equals(calId)) type = k.type;
-                e.source = sourceOf(type, cur.getString(5));
+                e.location = cur.getString(8);
+                String hay = (desc == null ? "" : desc) + " " + (e.location == null ? "" : e.location);
+                java.util.regex.Matcher m = JOIN.matcher(hay);
+                if (m.find()) e.joinUrl = m.group();
+                e.teams = e.joinUrl != null || hay.toLowerCase().contains("microsoft teams");
+                e.source = k == null ? sourceOf(null, cur.getString(5)) : k.source();
                 out.add(e);
             }
         } catch (Exception ignored) {}

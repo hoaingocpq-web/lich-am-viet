@@ -199,11 +199,33 @@ final class TabTools {
             go.setOnClickListener(v -> a.askCalendar());
             b.addView(go, TabToday.wrapTop(ui, 10));
             body.addView(b);
-            body.addView(ui.tv("\nChưa có lịch Outlook? Cài app Outlook và bật \"Đồng bộ lịch\" trong cài đặt tài khoản của app, hoặc thêm tài khoản Exchange trong Cài đặt điện thoại → Tài khoản.", 13, Ui.MUTED));
+            body.addView(ui.tv("\nLịch họp MS Teams: cài app Microsoft Outlook, đăng nhập email công ty, vào Cài đặt của Outlook → chọn tài khoản → bật \"Đồng bộ lịch\". Cuộc họp sẽ hiện trong Lịch Âm Việt kèm nút Vào họp.", 13, Ui.MUTED));
             return;
         }
         List<DeviceCalendar.Cal> cals = DeviceCalendar.calendars(a);
-        LinearLayout lb = ui.box("Lịch trên điện thoại");
+        LinearLayout hb = ui.box("Nguồn ngày lễ");
+        boolean hasG = DeviceCalendar.hasHolidayCalendar(a);
+        hb.addView(segRow(ui, "Lấy ngày lễ từ", new String[]{"Có sẵn trong app", "Google Lịch"}, Prefs.holidaySource(a), k -> {
+            Prefs.setHolidaySource(a, k);
+            EventSource.invalidate();
+            Widgets.updateAll(a);
+            a.show(MainActivity.TAB_TOOLS);
+        }));
+        if (Prefs.holidaySource(a) == 1) {
+            hb.addView(ui.tv(hasG ? "Đang dùng lịch \"Ngày lễ ở Việt Nam\" của Google. Mùng 1, rằm và lễ âm lịch vẫn do app tính."
+                    : "Chưa thấy lịch ngày lễ của Google trên máy. Bấm nút dưới để thêm, rồi mở Google Lịch chờ đồng bộ. Trong lúc chờ, app dùng danh sách có sẵn.", 13, Ui.SUB));
+            if (!hasG) {
+                android.widget.Button addG = ui.button("Thêm lịch Ngày lễ ở Việt Nam vào Google", true);
+                addG.setOnClickListener(v -> {
+                    try { a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(EventSource.GOOGLE_VN_URL))); }
+                    catch (Exception e) { Toast.makeText(a, "Không mở được trình duyệt", Toast.LENGTH_SHORT).show(); }
+                });
+                hb.addView(addG, TabToday.wrapTop(ui, 6));
+            }
+        }
+        body.addView(hb);
+
+        LinearLayout lb = ui.box("Lịch trên điện thoại (Google, Outlook, Teams)");
         CheckBox show = new CheckBox(a);
         show.setText("Hiện sự kiện của các lịch này trong Lịch Âm Việt");
         show.setChecked(Prefs.showDevice(a));
@@ -441,8 +463,47 @@ final class TabTools {
         }
         body.addView(sc);
 
+        // ---- Hình nền màn hình khóa có lịch ----
+        LinearLayout lw = ui.box("Hình nền màn hình khóa có lịch");
+        lw.addView(ui.tv("App vẽ thẻ ngày, thời tiết và lịch tháng lên ảnh bạn chọn rồi đặt làm hình nền màn hình khóa. Tự vẽ lại mỗi giờ và lúc nửa đêm.", 13, Ui.SUB));
+        CheckBox lwOn = check(a, "Dùng hình nền màn hình khóa có lịch", Prefs.lockWall(a));
+        lwOn.setOnCheckedChangeListener((v, c) -> {
+            Prefs.setLockWall(a, c);
+            Scheduler.ensure(a);
+            if (c) Scheduler.refreshAsync(a, true, () -> a.runOnUiThread(() -> Toast.makeText(a, "Đã đặt hình nền màn hình khóa", Toast.LENGTH_SHORT).show()));
+        });
+        lw.addView(lwOn);
+        final ImageView lockPrev = new ImageView(a);
+        lockPrev.setAdjustViewBounds(true);
+        lockPrev.setBackground(Ui.round(0xFF222222, ui.dp(16)));
+        lockPrev.setContentDescription("Xem trước hình nền màn hình khóa");
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(ui.dp(170), LinearLayout.LayoutParams.WRAP_CONTENT);
+        pp.gravity = Gravity.CENTER_HORIZONTAL;
+        pp.topMargin = ui.dp(8);
+        lw.addView(lockPrev, pp);
+        new Thread(() -> {
+            int[] sz = LockWallpaper.screenSize(a);
+            android.graphics.Bitmap bm = LockWallpaper.render(a, sz[0] / 3, sz[1] / 3);
+            a.runOnUiThread(() -> lockPrev.setImageBitmap(bm));
+        }).start();
+        LinearLayout lbtn = ui.h();
+        lbtn.setGravity(Gravity.CENTER_HORIZONTAL);
+        android.widget.Button pick = ui.button("Chọn ảnh nền", true), defBg = ui.button("Nền mặc định", false);
+        pick.setOnClickListener(v -> a.pickPhoto());
+        defBg.setOnClickListener(v -> { LockWallpaper.clearPhoto(a); Scheduler.refreshAsync(a, true, () -> a.runOnUiThread(() -> a.show(MainActivity.TAB_TOOLS))); });
+        lbtn.addView(pick);
+        LinearLayout.LayoutParams dl = Ui.wrap(); dl.leftMargin = ui.dp(8);
+        lbtn.addView(defBg, dl);
+        lw.addView(lbtn, ui.marginTop(8));
+        if (!Weather.hasLocationPermission(a) && Prefs.weatherCity(a).isEmpty()) {
+            TextView wh0 = ui.tv("Muốn có thời tiết trên hình nền: chạm để cho phép Vị trí.", 13, Ui.BLUE);
+            wh0.setOnClickListener(v -> a.askLocation());
+            lw.addView(wh0, ui.marginTop(6));
+        }
+        body.addView(lw);
+
         // ---- Màn hình khóa ----
-        LinearLayout lk = ui.box("Màn hình khóa");
+        LinearLayout lk = ui.box("Thông báo trên màn hình khóa");
         CheckBox lock = check(a, "Hiện ngày âm, đếm ngược và giờ tốt trên màn hình khóa", Prefs.lockScreen(a));
         lock.setOnCheckedChangeListener((v, c) -> {
             Prefs.setLockScreen(a, c);
@@ -473,7 +534,7 @@ final class TabTools {
                 int wDp = Widgets.W[k] == 4 ? 300 : 150;
                 opt.putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, wDp);
                 opt.putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, Widgets.PREVIEW_H[k]);
-                RemoteViews rv = Widgets.build(a, -1, k, def, opt);
+                RemoteViews rv = Widgets.build(a, -1, k, k == Widgets.CLOCK ? new Prefs.Style(100, true, 0xFFFFFFFF) : def, opt);
                 View v = rv.apply(a, prev);
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ui.dp(wDp), ui.dp(Widgets.PREVIEW_H[k]));
                 lp.gravity = Gravity.CENTER_HORIZONTAL;
@@ -575,6 +636,53 @@ final class TabTools {
     // ===================== Cài đặt =====================
     static void settings(MainActivity a, LinearLayout body) {
         Ui ui = a.ui;
+        LinearLayout nb0 = ui.box("Tên trong lời chào");
+        EditText name = new EditText(a);
+        name.setHint("Ví dụ: Cao Hoài Ngọc");
+        name.setText(Prefs.name(a));
+        name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        nb0.addView(name);
+        android.widget.Button saveName = ui.button("Lưu tên", true);
+        saveName.setOnClickListener(v -> {
+            Prefs.setName(a, name.getText().toString().trim());
+            Widgets.updateAll(a);
+            Scheduler.refreshAsync(a, false, null);
+            Toast.makeText(a, "Lời chào: " + Slogans.greeting(a), Toast.LENGTH_SHORT).show();
+        });
+        nb0.addView(saveName, TabToday.wrapTop(ui, 4));
+        body.addView(nb0);
+
+        LinearLayout wb = ui.box("Thời tiết");
+        Weather.Data wd = Weather.load(a);
+        wb.addView(ui.tv(wd.ok ? "📍 " + wd.place + " · " + wd.temp + "° " + Weather.desc(wd.code) + " · cập nhật lúc "
+                + new java.text.SimpleDateFormat("HH:mm dd/MM", java.util.Locale.US).format(new java.util.Date(wd.at))
+                : "Chưa có dữ liệu thời tiết.", 14, Ui.SUB));
+        if (!Weather.hasLocationPermission(a) && Prefs.weatherCity(a).isEmpty()) {
+            android.widget.Button loc = ui.button("Cho phép Vị trí để xem thời tiết", true);
+            loc.setOnClickListener(v -> a.askLocation());
+            wb.addView(loc, TabToday.wrapTop(ui, 6));
+        }
+        EditText city = new EditText(a);
+        city.setHint("Hoặc nhập tên nơi (vd: Thủ Đức, Đà Lạt). Để trống = theo vị trí");
+        city.setText(Prefs.weatherCity(a));
+        city.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        wb.addView(city);
+        android.widget.Button upd = ui.button("Cập nhật thời tiết", false);
+        upd.setOnClickListener(v -> {
+            Prefs.setWeatherCity(a, city.getText().toString().trim());
+            upd.setEnabled(false); upd.setText("Đang cập nhật…");
+            Runnable done = () -> a.runOnUiThread(() -> {
+                Widgets.updateAll(a);
+                Toast.makeText(a, Weather.load(a).ok ? "Đã cập nhật thời tiết" : "Chưa lấy được thời tiết. Kiểm tra mạng và Vị trí.", Toast.LENGTH_LONG).show();
+                a.show(MainActivity.TAB_TOOLS);
+            });
+            if (Prefs.weatherCity(a).isEmpty() && Weather.hasLocationPermission(a)) Weather.requestFresh(a, done);
+            else new Thread(() -> { Weather.refresh(a); done.run(); }).start();
+        });
+        wb.addView(upd, TabToday.wrapTop(ui, 4));
+        wb.addView(ui.tv("Nguồn: Open-Meteo, miễn phí. Thẻ \"Đồng hồ, thời tiết\" tự cập nhật mỗi giờ.", 12, Ui.MUTED));
+        body.addView(wb);
+
         LinearLayout sb = ui.box("Slogan");
         EditText et = new EditText(a);
         et.setHint("Để trống: tự đổi câu mỗi ngày");

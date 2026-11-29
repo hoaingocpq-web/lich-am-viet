@@ -12,9 +12,14 @@ public class DailyReceiver extends BroadcastReceiver {
             Scheduler.scheduleNotify(c);
             Widgets.updateAll(c);
         } else if (Scheduler.ACTION_MIDNIGHT.equals(a)) {
-            Widgets.updateAll(c);
             Notifier.lockScreen(c);
             Scheduler.scheduleMidnight(c);
+            final PendingResult pr = goAsync();
+            Scheduler.refreshAsync(c, false, pr::finish);
+        } else if (Scheduler.ACTION_HOURLY.equals(a)) {
+            Scheduler.scheduleHourly(c);
+            final PendingResult pr = goAsync();
+            Scheduler.refreshAsync(c, false, pr::finish);
         } else { // khởi động máy, đổi giờ, cập nhật app
             Prefs.migrate(c);
             Scheduler.ensure(c);

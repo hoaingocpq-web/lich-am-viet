@@ -26,6 +26,16 @@ Mỗi lần có thay đổi đẩy lên nhánh `main`, GitHub Actions tự build
 - Tiện ích màn hình: xem trước và thêm nhanh 6 widget, chỉnh độ mờ nền, màu chữ, màu nền.
 - Cài đặt: slogan riêng, giờ nhắc mỗi ngày.
 
+## Mới trong 1.0.3
+
+- Lời chào kèm tên (Tiện ích → Cài đặt → Tên trong lời chào).
+- Widget ghi rõ Dương lịch và Âm lịch dd/mm/yyyy, ngày tô đỏ.
+- Lịch tháng kiểu vạn niên: nền sáng, chấm xanh ngày hoàng đạo, tên ngày lễ.
+- Lịch họp MS Teams, Outlook hiện trong widget và app, có nút Vào họp (cần app Outlook bật Đồng bộ lịch).
+- Nguồn ngày lễ: có sẵn trong app hoặc Google Lịch "Ngày lễ ở Việt Nam".
+- Thẻ Đồng hồ, thời tiết 4×2: thời tiết theo vị trí (Open-Meteo, miễn phí).
+- Hình nền màn hình khóa có lịch: chọn ảnh, app vẽ thẻ ngày, thời tiết, lịch tháng; tự cập nhật mỗi giờ.
+
 ## Widget
 
 | Tiện ích | Kích thước |
@@ -34,6 +44,7 @@ Mỗi lần có thay đổi đẩy lên nhánh `main`, GitHub Actions tự build
 | Hôm nay | 4 × 2 |
 | Đếm ngược (chọn ngày) | 2 × 2 |
 | Toàn màn hình | 4 × 6 |
+| Đồng hồ, thời tiết | 4 × 2 |
 | Tuần trăng | 2 × 2 |
 | Slogan | 4 × 1 |
 

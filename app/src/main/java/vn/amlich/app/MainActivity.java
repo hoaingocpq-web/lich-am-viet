@@ -24,7 +24,7 @@ import java.util.Set;
 public class MainActivity extends Activity {
     static final int TAB_TODAY = 0, TAB_CAL = 1, TAB_HOLI = 2, TAB_TOOLS = 3;
     static final String EXTRA_TAB = "tab", EXTRA_TOOL = "tool";
-    static final int REQ_CAL = 11, REQ_NOTI = 12;
+    static final int REQ_CAL = 11, REQ_NOTI = 12, REQ_LOC = 13, REQ_PHOTO = 21;
 
     Ui ui;
     private FrameLayout content;
@@ -105,6 +105,10 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         show(tab);
+        if (Weather.hasLocationPermission(this) && Weather.stale(this, 30 * 60_000L)
+                && (Prefs.lockWall(this) || Widgets.hasKind(this, Widgets.CLOCK) || "settings".equals(tool))) {
+            Weather.requestFresh(this, () -> { Widgets.updateAll(this); if (Prefs.lockWall(this)) LockWallpaper.apply(this, false); });
+        }
         handler.removeCallbacks(tick);
         handler.post(tick);
     }
@@ -148,7 +152,7 @@ public class MainActivity extends Activity {
 
     // ---------- Dữ liệu dùng chung ----------
     List<Holidays.Event> mine() { return Prefs.mine(this); }
-    List<Holidays.Event> allEvents() { return Holidays.all(mine()); }
+    List<Holidays.Event> allEvents() { return EventSource.all(this); }
 
     List<DeviceCalendar.Ev> deviceEvents(int from, int to) {
         if (!Prefs.showDevice(this) || !DeviceCalendar.canRead(this)) return new ArrayList<>();
@@ -166,6 +170,29 @@ public class MainActivity extends Activity {
         requestPermissions(new String[]{android.Manifest.permission.READ_CALENDAR, android.Manifest.permission.WRITE_CALENDAR}, REQ_CAL);
     }
 
+    void askLocation() {
+        requestPermissions(new String[]{android.Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC);
+    }
+
+    void pickPhoto() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+        try { startActivityForResult(i, REQ_PHOTO); } catch (Exception e) {
+            android.widget.Toast.makeText(this, "Không mở được thư viện ảnh", android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == REQ_PHOTO && res == RESULT_OK && data != null && data.getData() != null) {
+            if (LockWallpaper.savePhoto(this, data.getData())) {
+                Prefs.setLockWall(this, true);
+                Scheduler.ensure(this);
+                Scheduler.refreshAsync(this, true, () -> runOnUiThread(() -> show(tab)));
+                android.widget.Toast.makeText(this, "Đã chọn ảnh. Đang vẽ hình nền màn hình khóa…", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
     void askNotifications() {
         if (android.os.Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
@@ -175,6 +202,10 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         super.onRequestPermissionsResult(code, p, r);
+        if (code == REQ_LOC && Weather.hasLocationPermission(this)) {
+            Weather.requestFresh(this, () -> runOnUiThread(() -> { Widgets.updateAll(this); show(tab); }));
+        }
+        EventSource.invalidate();
         show(tab);
         Widgets.updateAll(this);
     }

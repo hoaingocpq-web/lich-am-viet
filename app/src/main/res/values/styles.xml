@@ -25,6 +25,16 @@
     <style name="WL.Num"><item name="android:fontFamily">serif</item><item name="android:textStyle">bold</item><item name="android:textSize">38sp</item></style>
     <style name="WL.Slogan"><item name="android:fontFamily">serif</item><item name="android:textStyle">italic</item><item name="android:textSize">12.5sp</item></style>
     <style name="WL.Clock"><item name="android:textSize">56sp</item><item name="android:textStyle">bold</item></style>
+    <style name="WL.Date"><item name="android:textSize">13sp</item></style>
+    <style name="WL.CTitle"><item name="android:textSize">13.5sp</item><item name="android:textStyle">bold</item></style>
+    <style name="WL.CDate"><item name="android:textSize">16sp</item><item name="android:textStyle">bold</item><item name="android:textColor">#FFFF8A7D</item></style>
+    <style name="WL.CWd"><item name="android:textSize">10sp</item><item name="android:textStyle">bold</item><item name="android:letterSpacing">0.14</item><item name="android:textColor">#D9FFFFFF</item></style>
+    <style name="WL.CClock"><item name="android:fontFamily">sans-serif-condensed</item><item name="android:textStyle">bold</item><item name="android:textSize">44sp</item></style>
+    <style name="WL.CClockM"><item name="android:fontFamily">sans-serif-condensed</item><item name="android:textStyle">bold</item><item name="android:textSize">44sp</item><item name="android:textColor">#FFFF7A1A</item></style>
+    <style name="WL.CLunar"><item name="android:textSize">12sp</item><item name="android:textStyle">bold</item><item name="android:textColor">#FFFF8A7D</item></style>
+    <style name="WL.CPlace"><item name="android:textSize">12.5sp</item><item name="android:textStyle">bold</item></style>
+    <style name="WL.CSub"><item name="android:textSize">12sp</item><item name="android:textColor">#E6FFFFFF</item></style>
+    <style name="WL.CTemp"><item name="android:textSize">32sp</item><item name="android:textStyle">bold</item></style>
     <style name="WL.Divider"><item name="android:background">#80FFFFFF</item></style>
 
     <!-- Widget chữ tối -->
@@ -40,5 +50,15 @@
     <style name="WD.Num"><item name="android:fontFamily">serif</item><item name="android:textStyle">bold</item><item name="android:textSize">38sp</item></style>
     <style name="WD.Slogan"><item name="android:fontFamily">serif</item><item name="android:textStyle">italic</item><item name="android:textSize">12.5sp</item></style>
     <style name="WD.Clock"><item name="android:textSize">56sp</item><item name="android:textStyle">bold</item></style>
-    <style name="WD.Divider"><item name="android:background">#661E1A16</item></style>
+    <style name="WD.Date"><item name="android:textSize">13sp</item></style>
+    <style name="WD.CTitle"><item name="android:textSize">13.5sp</item><item name="android:textStyle">bold</item></style>
+    <style name="WD.CDate"><item name="android:textSize">16sp</item><item name="android:textStyle">bold</item><item name="android:textColor">#FFD23A2E</item></style>
+    <style name="WD.CWd"><item name="android:textSize">10sp</item><item name="android:textStyle">bold</item><item name="android:letterSpacing">0.14</item><item name="android:textColor">#FF6B655E</item></style>
+    <style name="WD.CClock"><item name="android:fontFamily">sans-serif-condensed</item><item name="android:textStyle">bold</item><item name="android:textSize">44sp</item></style>
+    <style name="WD.CClockM"><item name="android:fontFamily">sans-serif-condensed</item><item name="android:textStyle">bold</item><item name="android:textSize">44sp</item><item name="android:textColor">#FFFF7A1A</item></style>
+    <style name="WD.CLunar"><item name="android:textSize">12sp</item><item name="android:textStyle">bold</item><item name="android:textColor">#FFD23A2E</item></style>
+    <style name="WD.CPlace"><item name="android:textSize">12.5sp</item><item name="android:textStyle">bold</item></style>
+    <style name="WD.CSub"><item name="android:textSize">12sp</item><item name="android:textColor">#FF5E5A55</item></style>
+    <style name="WD.CTemp"><item name="android:textSize">32sp</item><item name="android:textStyle">bold</item></style>
+    <style name="WD.Divider"><item name="android:background">#26000000</item></style>
 </resources>

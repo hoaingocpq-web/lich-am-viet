@@ -21,7 +21,7 @@ final class TabToday {
         DayInfo i = DayInfo.of(jd);
         int birth = Prefs.birth(a);
 
-        body.addView(ui.bold(Slogans.greeting(), 17, Ui.INK));
+        body.addView(ui.bold(Slogans.greeting(a), 17, Ui.INK));
         TextView sl = ui.tv("“ " + Slogans.forDay(today, Prefs.slogan(a)), 15, Ui.SUB);
         sl.setTypeface(ui.serifItalic);
         sl.setPadding(0, ui.dp(2), 0, ui.dp(10));
@@ -61,10 +61,26 @@ final class TabToday {
         chips.addView(ui.chip(i.tiet, Ui.NEU_BG, Ui.SUB));
         List<Holidays.Event> evs = Holidays.on(jd, a.allEvents());
         for (Holidays.Event e : evs) chips.addView(ui.chip(e.name, Ui.BAD_BG, Ui.BAD));
-        for (DeviceCalendar.Ev e : a.deviceEvents(jd, jd)) chips.addView(ui.chip(e.title + " · " + e.source, 0xFFE3EDFD, 0xFF1A56C4));
+        List<DeviceCalendar.Ev> dayEvents = a.deviceEvents(jd, jd);
+        for (DeviceCalendar.Ev e : dayEvents) if (e.allDay) chips.addView(ui.chip(e.title + " · " + e.source, 0xFFE3EDFD, 0xFF1A56C4));
         chips.setPadding(0, ui.dp(10), 0, ui.dp(4));
         body.addView(chips);
         for (Holidays.Event e : evs) if (!e.note.isEmpty()) body.addView(ui.tv(e.name + ": " + e.note, 12, Ui.MUTED));
+
+        // Lịch họp (Outlook, Teams, Google) trong ngày
+        List<DeviceCalendar.Ev> meets = new ArrayList<>();
+        for (DeviceCalendar.Ev e : dayEvents) if (!e.allDay) meets.add(e);
+        if (!meets.isEmpty()) {
+            LinearLayout mb = ui.box(jd == today ? "Lịch họp hôm nay" : "Lịch họp ngày này");
+            for (DeviceCalendar.Ev e : meets) mb.addView(meetingRow(a, e));
+            body.addView(mb);
+        } else if (!DeviceCalendar.canRead(a)) {
+            LinearLayout mb = ui.box("Lịch họp");
+            TextView hint = ui.tv("Hiện lịch họp MS Teams, Outlook, Google: chạm để cho phép truy cập lịch.", 13, Ui.BLUE);
+            hint.setOnClickListener(v -> a.openTool("sync"));
+            mb.addView(hint);
+            body.addView(mb);
+        }
 
         DayInfo.Age age = DayInfo.age(birth);
         DayInfo.Rating rt = i.rate(birth);
@@ -116,6 +132,34 @@ final class TabToday {
             nb.addView(card);
             body.addView(nb);
         }
+    }
+
+    static final int TEAMS = 0xFF5B5FC7;
+
+    /** Một cuộc họp: giờ bắt đầu, kết thúc, tên, nơi họp; nút Vào họp nếu có link Teams. */
+    static LinearLayout meetingRow(MainActivity a, DeviceCalendar.Ev e) {
+        Ui ui = a.ui;
+        LinearLayout r = ui.h();
+        r.setPadding(0, ui.dp(7), 0, ui.dp(7));
+        LinearLayout t = ui.v();
+        t.addView(ui.bold(e.timeText(), 14, Ui.INK));
+        t.addView(ui.tv(e.endText(), 12, Ui.MUTED));
+        r.addView(t, new LinearLayout.LayoutParams(ui.dp(56), LinearLayout.LayoutParams.WRAP_CONTENT));
+        LinearLayout n = ui.v();
+        n.addView(ui.tv(e.title, 14, Ui.INK));
+        String where = e.teams ? "Microsoft Teams" : (e.location == null || e.location.isEmpty() ? e.source : e.location);
+        n.addView(ui.tv(where + (e.teams ? "" : ""), 12, e.teams ? TEAMS : Ui.MUTED));
+        r.addView(n, Ui.weight(1));
+        if (e.joinUrl != null) {
+            android.widget.Button join = ui.button("Vào họp", true);
+            join.setBackground(Ui.round(TEAMS, ui.dp(12)));
+            join.setOnClickListener(v -> {
+                try { a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(e.joinUrl))); }
+                catch (Exception ex) { android.widget.Toast.makeText(a, "Chưa cài Microsoft Teams", android.widget.Toast.LENGTH_SHORT).show(); }
+            });
+            r.addView(join);
+        }
+        return r;
     }
 
     static LinearLayout kv(Ui ui, String k, String v) {

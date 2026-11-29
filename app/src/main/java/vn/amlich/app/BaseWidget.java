@@ -21,5 +21,8 @@ public abstract class BaseWidget extends AppWidgetProvider {
         for (int id : ids) Prefs.removeWidget(c, id);
     }
 
-    @Override public void onEnabled(Context c) { Scheduler.ensure(c); }
+    @Override public void onEnabled(Context c) {
+        Scheduler.ensure(c);
+        if (kind() == Widgets.CLOCK) Scheduler.refreshAsync(c, false, null);
+    }
 }

@@ -19,7 +19,7 @@ final class Notifier {
         if (nm == null) return;
         nm.createNotificationChannel(new NotificationChannel(CH, "Nhắc lễ tết, mùng 1, rằm", NotificationManager.IMPORTANCE_DEFAULT));
         int t = DayInfo.todayJd();
-        List<Holidays.Event> all = new ArrayList<>(Holidays.all(Prefs.mine(c)));
+        List<Holidays.Event> all = new ArrayList<>(EventSource.all(c));
         all.addAll(Holidays.CUNG);
         List<String> lines = new ArrayList<>();
         for (Holidays.Event e : Holidays.on(t, all)) lines.add("Hôm nay: " + label(e, DayInfo.of(t)));

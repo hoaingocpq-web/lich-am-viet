@@ -11,22 +11,15 @@
         android:scaleType="fitXY"
         android:src="@drawable/widget_bg" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="12dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-            <TextView android:id="@+id/greet" style="@style/WL.Title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="1" android:ellipsize="end" android:text="Buổi sáng an lành" />
+        <TextView android:id="@+id/greet" style="@style/WL.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Buổi sáng an lành" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/wd" style="@style/WL.Weekday" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="Chủ Nhật" />
+            <ImageView android:id="@+id/moon" android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="6dp" android:importantForAccessibility="no" />
+            <TextView android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
             <TextView android:id="@+id/month" style="@style/WL.SmallBold" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:maxLines="1" android:text="W48 · T11/2026" />
         </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-            <TextView android:id="@+id/big" style="@style/WL.Big" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="44sp" android:text="29" />
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp">
-                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                    <TextView android:id="@+id/wd" style="@style/WL.Weekday" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="Chủ Nhật" />
-                    <ImageView android:id="@+id/moon" android:layout_width="16dp" android:layout_height="16dp" android:layout_marginStart="6dp" android:importantForAccessibility="no" />
-                </LinearLayout>
-                <TextView android:id="@+id/l1" style="@style/WL.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Âm lịch 21/10 · Bính Ngọ" />
-                <TextView android:id="@+id/l2" style="@style/WL.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="✓ Hoàng đạo · Tuổi Tuất: Khá" />
-            </LinearLayout>
-            
-        </LinearLayout>
+        <TextView android:id="@+id/l1" style="@style/WL.Date" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Dương lịch 29/11/2026" />
+        <TextView android:id="@+id/l2" style="@style/WL.Date" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Âm lịch 21/10/2026 · Bính Ngọ" />
         <ImageView android:id="@+id/cal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="6dp" android:layout_weight="1" android:contentDescription="Lịch tháng" android:scaleType="fitCenter" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">

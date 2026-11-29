@@ -5,6 +5,7 @@
     <string name="wd_day">Hôm nay: ngày dương âm, can chi, đếm ngày tới Tết</string>
     <string name="wd_tet">Đếm ngược tới ngày bạn chọn</string>
     <string name="wd_full">Toàn màn hình: đồng hồ, ngày âm, đếm ngược, lịch tháng</string>
+    <string name="wd_clock">Đồng hồ, ngày âm dương, thời tiết theo vị trí</string>
     <string name="wd_moon">Tuần trăng hôm nay</string>
     <string name="wd_slogan">Slogan mỗi ngày</string>
 </resources>

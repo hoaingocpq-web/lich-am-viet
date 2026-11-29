@@ -18,6 +18,12 @@ public final class Slogans {
         return LIST[jd % LIST.length];
     }
 
+    /** Lời chào kèm tên người dùng (nếu có). */
+    public static String greeting(android.content.Context c) {
+        String n = Prefs.name(c).trim();
+        return n.isEmpty() ? greeting() : greeting() + ", " + n;
+    }
+
     public static String greeting() {
         int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         if (h < 5) return "Đêm khuya bình yên";
