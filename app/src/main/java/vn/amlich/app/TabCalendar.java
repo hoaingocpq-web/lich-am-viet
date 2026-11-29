@@ -34,7 +34,7 @@ final class TabCalendar {
 
         DayInfo first = DayInfo.of(LunarCalendar.jdFromDate(1, m, y));
         TextView sub = ui.tv("Âm lịch: tháng " + first.lunar.month + (first.lunar.leap ? " nhuận" : "") + " năm " + DayInfo.yearName(first.lunar.year)
-                + "  ·  ● lễ, sự kiện  ● Google, Outlook", 12, Ui.MUTED);
+                + "\n● hoàng đạo  ● sự kiện  ● Google, Outlook", 12, Ui.MUTED);
         sub.setGravity(Gravity.CENTER);
         sub.setPadding(0, ui.dp(4), 0, ui.dp(6));
         body.addView(sub);
@@ -46,7 +46,10 @@ final class TabCalendar {
         Set<Integer> devDays = new HashSet<>();
         for (DeviceCalendar.Ev e : dev) devDays.add(e.jd);
 
+        Set<Integer> off = new HashSet<>();
+        java.util.Map<Integer, String> names = CalendarDrawer.names(from, to, all, off);
         MonthView mv = new MonthView(a, y, m, today, a.selJd > 0 ? a.selJd : today, evDays, devDays);
+        mv.names = names; mv.off = off;
         mv.onPick = jd -> { a.selJd = jd; a.show(MainActivity.TAB_TODAY); };
         mv.onSwipe = dir -> shift(a, dir);
         body.addView(mv, Ui.match());
@@ -97,6 +100,7 @@ final class TabCalendar {
         final CalendarDrawer drawer; final int today, sel; final Set<Integer> ev, dev;
         final CalendarDrawer.Style style = CalendarDrawer.darkOnLight();
         Pick onPick; Swipe onSwipe;
+        java.util.Map<Integer, String> names; Set<Integer> off;
         float downX, downY;
 
         MonthView(Context c, int y, int m, int today, int sel, Set<Integer> ev, Set<Integer> dev) {
@@ -110,11 +114,11 @@ final class TabCalendar {
         @Override protected void onMeasure(int w, int h) {
             int width = MeasureSpec.getSize(w);
             float cell = width / 7f;
-            setMeasuredDimension(width, (int) (cell * 0.5f + cell * 0.95f * drawer.rows));
+            setMeasuredDimension(width, (int) ((cell * 1.25f * drawer.rows) / 0.91f));
         }
 
         @Override protected void onDraw(Canvas c) {
-            drawer.draw(c, getWidth(), getHeight(), today, sel, style, ev, dev);
+            drawer.drawCard(c, getWidth(), getHeight(), today, sel, ev, dev, names, off);
         }
 
         @Override public boolean onTouchEvent(MotionEvent e) {
@@ -124,7 +128,7 @@ final class TabCalendar {
                     float dx = e.getX() - downX, dy = e.getY() - downY;
                     float th = 60 * getResources().getDisplayMetrics().density;
                     if (Math.abs(dx) > th && Math.abs(dx) > Math.abs(dy)) { if (onSwipe != null) onSwipe.on(dx < 0 ? 1 : -1); return true; }
-                    int jd = drawer.hit(e.getX(), e.getY(), getWidth(), getHeight(), style);
+                    int jd = drawer.hitCard(e.getX(), e.getY(), getWidth(), getHeight());
                     if (jd > 0 && onPick != null) { performClick(); onPick.on(jd); }
                     return true;
             }

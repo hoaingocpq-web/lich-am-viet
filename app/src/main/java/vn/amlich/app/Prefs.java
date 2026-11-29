@@ -39,6 +39,13 @@ final class Prefs {
     static boolean lockScreen(Context c) { return sp(c).getBoolean("lock", false); }
     static void setLockScreen(Context c, boolean b) { sp(c).edit().putBoolean("lock", b).apply(); }
 
+    /** Lịch tháng kiểu thẻ nền sáng (nổi bật) trong widget. */
+    static boolean calCard(Context c) { return sp(c).getBoolean("calCard", true); }
+    static void setCalCard(Context c, boolean b) { sp(c).edit().putBoolean("calCard", b).apply(); }
+
+    static boolean lockWall(Context c) { return sp(c).getBoolean("lockWall", false); }
+    static void setLockWall(Context c, boolean b) { sp(c).edit().putBoolean("lockWall", b).apply(); }
+
     static boolean showDevice(Context c) { return sp(c).getBoolean("showDevice", true); }
     static void setShowDevice(Context c, boolean b) { sp(c).edit().putBoolean("showDevice", b).apply(); }
     /** Các lịch điện thoại được hiện; rỗng = tất cả. */
